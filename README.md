@@ -1,6 +1,8 @@
 CURIOTAB — LOCAL WEB DIRECTORY AND PERSONAL BOOKMARK SHELF
 ==============================================================
 
+![alt text](Page_darkmode-1.png)
+
 ![alt text](Page.png)
 
 1. OVERVIEW
@@ -34,7 +36,7 @@ npm.cmd run build:standalone
 
 Option B — Local Development Server (Recommended for Secure Local Origin)
 Running the Vite development server provides a dedicated http://localhost origin, strict origin isolation for browser storage, and full Web APIs (including screen/tab capture via getDisplayMedia):
-cd C:\Desktop\BookTab\web-directory Used 
+cd C:\Desktop\BookTab\web-directory Used
 npm.cmd run dev
 
 4. IMPLEMENTED FEATURES AND ARCHITECTURE
