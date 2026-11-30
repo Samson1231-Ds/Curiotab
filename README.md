@@ -1,7 +1,7 @@
 CURIOTAB — LOCAL WEB DIRECTORY AND PERSONAL BOOKMARK SHELF
 ==============================================================
 
-![alt text](Page_darkmode-1.png)
+![alt text](Page_darkmode.png)
 
 ![alt text](Page.png)
 
