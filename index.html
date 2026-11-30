@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CurioTab — Hand-picked corners of the web</title>
+    <meta
+      name="description"
+      content="CurioTab is a warm, hand-curated web directory and personal bookmark shelf. Explore utilities, hardware guides, maps, OSINT tools, and keep your own private shelf."
+    />
+    <meta name="theme-color" content="#f6f1e7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#151210" media="(prefers-color-scheme: dark)" />
+    <meta property="og:title" content="CurioTab — Hand-picked web directory" />
+    <meta
+      property="og:description"
+      content="Explore curated websites across utilities, hardware, maps, OSINT, science, and save or add your own sites."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('curiotab_theme') || localStorage.getItem('booktab_theme');
+          if (t === 'light' || t === 'dark') {
+            document.documentElement.setAttribute('data-theme', t);
+          } else {
+            var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
+          }
+          var p = localStorage.getItem('curiotab_palette') || 'sunlit-paper';
+          document.documentElement.setAttribute('data-palette', p);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

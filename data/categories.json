@@ -1,0 +1,66 @@
+{
+  "categories": [
+    {
+      "id": "utilities",
+      "label": "Utilities & Tools",
+      "description": "Everyday converters, optimizers, archives, and productivity utilities."
+    },
+    {
+      "id": "tech-hardware",
+      "label": "Tech, Hardware & Repair",
+      "description": "Device specs, hardware comparisons, PC builders, and repair guides."
+    },
+    {
+      "id": "dev-design",
+      "label": "Creation & Development",
+      "description": "Code editors, 3D assets, cartography tools, and AI agent resources."
+    },
+    {
+      "id": "maps-geography",
+      "label": "Maps & Geography",
+      "description": "Satellite trackers, country size comparisons, and collaborative maps."
+    },
+    {
+      "id": "security-osint",
+      "label": "Security & OSINT",
+      "description": "Breach lookups, IP intelligence, and open-source research frameworks."
+    },
+    {
+      "id": "science-data",
+      "label": "Science & Data",
+      "description": "Interactive space and scale explorers, simulators, and live world stats."
+    },
+    {
+      "id": "education-learning",
+      "label": "Education & Languages",
+      "description": "Historical atlases and free interactive language learning portals."
+    },
+    {
+      "id": "entertainment-arts",
+      "label": "Entertainment & Travel",
+      "description": "Indie games, creative web experiments, media hubs, and virtual views."
+    }
+  ],
+  "collections": [
+    {
+      "id": "osint-security",
+      "title": "OSINT & Security Kit",
+      "description": "Essential breach checks, IP lookups, and open-source intelligence directories."
+    },
+    {
+      "id": "interactive-visualizers",
+      "title": "Interactive Visualizers",
+      "description": "Maps, 3D sandboxes, simulators, and hands-on visual web experiences."
+    },
+    {
+      "id": "open-source-picks",
+      "title": "Open Source & Free Tools",
+      "description": "Community-maintained utilities, optimizers, and developer projects."
+    },
+    {
+      "id": "everyday-essentials",
+      "title": "Everyday Essentials",
+      "description": "High-utility bookmarks worth keeping a tab away."
+    }
+  ]
+}

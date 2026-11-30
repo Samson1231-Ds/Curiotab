@@ -1,0 +1,216 @@
+:root,
+[data-palette='sunlit-paper'] {
+  color-scheme: light;
+
+  --bt-bg: #f6f1e7;
+  --bt-bg-elevated: #fdfaf3;
+  --bt-surface: #fdfaf3;
+  --bt-surface-2: #efe8da;
+  --bt-surface-hover: #fffdf8;
+
+  --bt-text: #1f1a16;
+  --bt-text-muted: #5c5147;
+  --bt-text-subtle: #76695d;
+
+  --bt-accent: #c4532b;
+  --bt-accent-hover: #a8421e;
+  --bt-accent-soft: rgba(196, 83, 43, 0.11);
+  --bt-on-accent: #fffaf5;
+
+  --bt-glow-1: rgba(217, 130, 67, 0.34);
+  --bt-glow-2: rgba(217, 175, 92, 0.28);
+  --bt-glass-bg: rgba(253, 250, 243, 0.62);
+  --bt-glass-border: rgba(31, 26, 22, 0.18);
+
+  --bt-border: rgba(31, 26, 22, 0.16);
+  --bt-border-strong: #1f1a16;
+  --bt-shadow-color: rgba(31, 26, 22, 0.14);
+
+  --bt-focus: #c4532b;
+  --bt-danger: #b83b2b;
+  --bt-danger-soft: rgba(184, 59, 43, 0.11);
+  --bt-success: #2f6f4e;
+  --bt-success-soft: rgba(47, 111, 78, 0.12);
+  --bt-bookmark: #d99b26;
+  --bt-bookmark-soft: rgba(217, 155, 38, 0.16);
+  --bt-cta-band: #ead9b7;
+  --bt-cta-band-text: #1f1a16;
+
+  --cat-utilities: #c4532b;
+  --cat-tech-hardware: #b87d28;
+  --cat-dev-design: #3d7a5a;
+  --cat-maps-geography: #2f6e73;
+  --cat-security-osint: #b55438;
+  --cat-science-data: #7c4d6b;
+  --cat-education-learning: #657536;
+  --cat-entertainment-arts: #b8505a;
+  --cat-on-swatch: #fffaf5;
+
+  --bt-shadow-sm: 2px 2px 0 0 var(--bt-shadow-color);
+  --bt-shadow-card: 2px 2px 0 0 var(--bt-shadow-color);
+  --bt-shadow-raised: 4px 4px 0 0 var(--bt-border-strong);
+
+  --bt-radius-sm: 6px;
+  --bt-radius-md: 10px;
+  --bt-radius-lg: 14px;
+
+  /* 4-point spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --container-max: 1480px;
+
+  --bt-font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --bt-font-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  --bt-font-ui: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  --bt-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --bt-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --bt-spring: cubic-bezier(0.34, 1.35, 0.64, 1);
+}
+
+[data-palette='sage-linen'] {
+  --bt-bg: #f3f4ee;
+  --bt-bg-elevated: #fafbf7;
+  --bt-surface: #fafbf7;
+  --bt-surface-2: #e5e8dc;
+  --bt-surface-hover: #ffffff;
+  --bt-accent: #387255;
+  --bt-accent-hover: #2a5941;
+  --bt-accent-soft: rgba(56, 114, 85, 0.12);
+  --bt-focus: #387255;
+  --bt-glow-1: rgba(56, 114, 85, 0.28);
+  --bt-glow-2: rgba(163, 184, 110, 0.28);
+  --bt-cta-band: #dce4d0;
+}
+
+[data-palette='warm-honey'] {
+  --bt-bg: #f7f1e1;
+  --bt-bg-elevated: #fffcf4;
+  --bt-surface: #fffcf4;
+  --bt-surface-2: #ede2c9;
+  --bt-surface-hover: #fffef9;
+  --bt-accent: #b87119;
+  --bt-accent-hover: #965b10;
+  --bt-accent-soft: rgba(184, 113, 25, 0.13);
+  --bt-focus: #b87119;
+  --bt-glow-1: rgba(217, 155, 38, 0.35);
+  --bt-glow-2: rgba(196, 83, 43, 0.24);
+  --bt-cta-band: #efdcad;
+}
+
+[data-palette='amber-clay'] {
+  --bt-bg: #f6efea;
+  --bt-bg-elevated: #fdf9f6;
+  --bt-surface: #fdf9f6;
+  --bt-surface-2: #ecdfd7;
+  --bt-surface-hover: #fffcfb;
+  --bt-accent: #b54942;
+  --bt-accent-hover: #963832;
+  --bt-accent-soft: rgba(181, 73, 66, 0.12);
+  --bt-focus: #b54942;
+  --bt-glow-1: rgba(204, 96, 88, 0.32);
+  --bt-glow-2: rgba(217, 155, 38, 0.24);
+  --bt-cta-band: #edd4cc;
+}
+
+[data-theme='dark'],
+[data-theme='dark'][data-palette='sunlit-paper'] {
+  color-scheme: dark;
+
+  --bt-bg: #151210;
+  --bt-bg-elevated: #1e1a17;
+  --bt-surface: #1e1a17;
+  --bt-surface-2: #28221e;
+  --bt-surface-hover: #25201c;
+
+  --bt-text: #f3ece1;
+  --bt-text-muted: #b8ab9c;
+  --bt-text-subtle: #96897b;
+
+  --bt-accent: #e07a52;
+  --bt-accent-hover: #eb8f6a;
+  --bt-accent-soft: rgba(224, 122, 82, 0.16);
+  --bt-on-accent: #1a130f;
+
+  --bt-glow-1: rgba(224, 122, 82, 0.32);
+  --bt-glow-2: rgba(230, 179, 78, 0.22);
+  --bt-glass-bg: rgba(34, 29, 25, 0.65);
+  --bt-glass-border: rgba(243, 236, 225, 0.22);
+
+  --bt-border: rgba(243, 236, 225, 0.14);
+  --bt-border-strong: rgba(243, 236, 225, 0.32);
+  --bt-shadow-color: rgba(0, 0, 0, 0.48);
+
+  --bt-focus: #e07a52;
+  --bt-danger: #e57368;
+  --bt-danger-soft: rgba(229, 115, 104, 0.16);
+  --bt-success: #6fb58a;
+  --bt-success-soft: rgba(111, 181, 138, 0.16);
+  --bt-bookmark: #e6b34e;
+  --bt-bookmark-soft: rgba(230, 179, 78, 0.18);
+  --bt-cta-band: #2b231b;
+  --bt-cta-band-text: #f3ece1;
+
+  --cat-utilities: #d97c59;
+  --cat-tech-hardware: #d4a253;
+  --cat-dev-design: #6fb58a;
+  --cat-maps-geography: #5fa3a8;
+  --cat-security-osint: #d97757;
+  --cat-science-data: #b07c9e;
+  --cat-education-learning: #96a860;
+  --cat-entertainment-arts: #d97882;
+  --cat-on-swatch: #171310;
+}
+
+[data-theme='dark'][data-palette='sage-linen'] {
+  --bt-bg: #111512;
+  --bt-bg-elevated: #181e19;
+  --bt-surface: #181e19;
+  --bt-surface-2: #222a24;
+  --bt-surface-hover: #1f2721;
+  --bt-accent: #72b891;
+  --bt-accent-hover: #89caa6;
+  --bt-accent-soft: rgba(114, 184, 145, 0.16);
+  --bt-focus: #72b891;
+  --bt-glow-1: rgba(114, 184, 145, 0.28);
+  --bt-glow-2: rgba(163, 196, 122, 0.22);
+  --bt-cta-band: #1e2820;
+}
+
+[data-theme='dark'][data-palette='warm-honey'] {
+  --bt-bg: #16130e;
+  --bt-bg-elevated: #201b14;
+  --bt-surface: #201b14;
+  --bt-surface-2: #2c251b;
+  --bt-surface-hover: #282118;
+  --bt-accent: #e3a84f;
+  --bt-accent-hover: #eeb96b;
+  --bt-accent-soft: rgba(227, 168, 79, 0.16);
+  --bt-focus: #e3a84f;
+  --bt-glow-1: rgba(227, 168, 79, 0.3);
+  --bt-glow-2: rgba(217, 124, 89, 0.22);
+  --bt-cta-band: #2d2417;
+}
+
+[data-theme='dark'][data-palette='amber-clay'] {
+  --bt-bg: #171212;
+  --bt-bg-elevated: #211a1a;
+  --bt-surface: #211a1a;
+  --bt-surface-2: #2d2323;
+  --bt-surface-hover: #292020;
+  --bt-accent: #df7c75;
+  --bt-accent-hover: #eb938d;
+  --bt-accent-soft: rgba(223, 124, 117, 0.16);
+  --bt-focus: #df7c75;
+  --bt-glow-1: rgba(223, 124, 117, 0.3);
+  --bt-glow-2: rgba(230, 179, 78, 0.2);
+  --bt-cta-band: #2e2020;
+}
