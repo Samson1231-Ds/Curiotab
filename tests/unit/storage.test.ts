@@ -10,6 +10,7 @@ import {
   createCustomSite,
   exportSitesAsDefaultJson,
   loadCustomSites,
+  loadDefaultsCleared,
   loadSavedSlugs,
   loadSiteNotes,
   persistCustomSites,
@@ -97,11 +98,12 @@ describe('custom site creation, fresh start & CSV/JSON import/export', () => {
     expect(loadCustomSites()).toHaveLength(1);
     expect(loadSiteNotes()).toEqual({ 'common-tools': 'Great utility' });
 
-    clearAllAddedData();
+    clearAllAddedData(true);
 
     expect(loadSavedSlugs()).toEqual([]);
     expect(loadCustomSites()).toEqual([]);
     expect(loadSiteNotes()).toEqual({});
+    expect(loadDefaultsCleared()).toBe(true);
   });
 
   it('parses CSV and JSON documents and exports CSV', () => {

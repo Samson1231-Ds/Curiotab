@@ -64,12 +64,12 @@ export const SitePreviewBanner = memo(function SitePreviewBanner({
 
       {/* Preview stage */}
       {previewSrc && !imageError ? (
-        <div className={`relative overflow-hidden bg-[var(--bt-surface-2)] ${tall ? 'h-56 sm:h-64' : 'h-32'}`}>
+        <div className={`relative overflow-hidden stage-paper flex items-center justify-center p-1.5 ${tall ? 'h-56 sm:h-64' : 'h-32'}`}>
           <img
             src={previewSrc}
             alt={`Preview of ${site.name}`}
             onError={() => setImageError(true)}
-            className="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
+            className="max-w-full max-h-full w-full h-full object-contain rounded-[4px] transition-transform duration-300 group-hover:scale-[1.02]"
             loading="lazy"
             decoding="async"
           />

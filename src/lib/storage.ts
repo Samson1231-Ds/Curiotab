@@ -8,6 +8,7 @@ export const NOTES_KEY = 'booktab_site_notes';
 export const CUSTOM_CATEGORIES_KEY = 'curiotab_custom_categories';
 export const CUSTOM_TAGS_KEY = 'curiotab_custom_tags';
 export const SITE_OVERRIDES_KEY = 'curiotab_site_overrides';
+export const DEFAULTS_CLEARED_KEY = 'curiotab_defaults_cleared';
 
 export function loadSavedSlugs(): string[] {
   try {
@@ -131,7 +132,27 @@ export function persistSiteOverrides(overrides: Record<string, SiteOverride>): v
   }
 }
 
-export function clearAllAddedData(): void {
+export function loadDefaultsCleared(): boolean {
+  try {
+    return localStorage.getItem(DEFAULTS_CLEARED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function persistDefaultsCleared(cleared: boolean): void {
+  try {
+    if (cleared) {
+      localStorage.setItem(DEFAULTS_CLEARED_KEY, '1');
+    } else {
+      localStorage.removeItem(DEFAULTS_CLEARED_KEY);
+    }
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function clearAllAddedData(clearDefaults = false): void {
   try {
     localStorage.removeItem(CUSTOM_SITES_KEY);
     localStorage.removeItem(SAVED_SLUGS_KEY);
@@ -139,6 +160,9 @@ export function clearAllAddedData(): void {
     localStorage.removeItem(CUSTOM_CATEGORIES_KEY);
     localStorage.removeItem(CUSTOM_TAGS_KEY);
     localStorage.removeItem(SITE_OVERRIDES_KEY);
+    if (clearDefaults) {
+      localStorage.setItem(DEFAULTS_CLEARED_KEY, '1');
+    }
   } catch {
     // Ignore storage quota errors
   }

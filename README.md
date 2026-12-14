@@ -2,11 +2,7 @@
 
 <<<<<<< HEAD
 ![alt text](Page_darkmode.png)
-=======
-[![Contributors][contributors-shield]][contributors-url]
-[![Forks][forks-shield]][forks-url]
-[![Stargazers][stars-shield]][stars-url]
-[![Issues][issues-shield]][issues-url]
+
 >>>>>>> 34992c8 (Migrate CurioTab to Tauri desktop app with Raindrop management, CSV/JSON import, and Fresh start)
 
 <br />
@@ -185,8 +181,7 @@ cd Curiotab</code></pre>
 <ul>
   <li><a href="https://tauri.app/">Tauri</a> for lightweight Rust-powered desktop packaging</li>
   <li><a href="https://lucide.dev/">Lucide Icons</a> for crisp vector iconography</li>
-  <li><a href="https://raindrop.io/">Raindrop.io</a> for sidebar and bookmark management inspiration</li>
-</ul>
+  
 
 [contributors-shield]: https://img.shields.io/github/contributors/Samson1231-Ds/Curiotab.svg?style=for-the-badge
 [contributors-url]: https://github.com/Samson1231-Ds/Curiotab/graphs/contributors

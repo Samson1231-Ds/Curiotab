@@ -60,13 +60,18 @@ export function Home() {
     bulkImportSites,
     bulkToggleSave,
     bulkRemoveCustomSites,
+    sidebarOpen,
+    setSidebarOpen,
+    preferredViewMode,
+    setPreferredViewMode,
+    preferredSort,
+    setPreferredSort,
     pushToast,
   } = useBookTab();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
 
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [manageMode, setManageMode] = useState(false);
   const [selectedSlugs, setSelectedSlugs] = useState<Set<string>>(() => new Set());
   const [batchCategory, setBatchCategory] = useState('');
@@ -122,10 +127,14 @@ export function Home() {
   const duplicatesOnly = searchParams.get('dups') === '1';
   const rawSort = searchParams.get('sort');
   const sort: SortOption =
-    rawSort === 'newest' || rawSort === 'shuffle' ? rawSort : 'az';
+    rawSort === 'newest' || rawSort === 'shuffle' || rawSort === 'az'
+      ? rawSort
+      : preferredSort;
   const rawView = searchParams.get('view');
   const viewMode: ViewMode =
-    rawView === 'grid' || rawView === 'list' ? rawView : 'gallery';
+    rawView === 'grid' || rawView === 'list' || rawView === 'gallery'
+      ? rawView
+      : preferredViewMode;
 
   const debouncedQuery = useDebouncedValue(query, 120);
 
@@ -143,8 +152,13 @@ export function Home() {
         },
         { replace: true },
       );
+      if (key === 'view') {
+        setPreferredViewMode(value === 'grid' || value === 'list' ? value : 'gallery');
+      } else if (key === 'sort') {
+        setPreferredSort(value === 'newest' || value === 'shuffle' ? value : 'az');
+      }
     },
-    [setSearchParams],
+    [setPreferredSort, setPreferredViewMode, setSearchParams],
   );
 
   const clearFilters = useCallback(() => {
@@ -969,7 +983,7 @@ export function Home() {
               <div className="flex items-center gap-2.5">
                 <button
                   type="button"
-                  onClick={() => setSidebarOpen((prev) => !prev)}
+                  onClick={() => setSidebarOpen(!sidebarOpen)}
                   aria-pressed={sidebarOpen}
                   title={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
                   className="hidden lg:inline-flex bt-btn h-9 px-2.5 rounded-[7px] bg-[var(--bt-surface)] hover:border-[var(--bt-border-strong)] border border-[var(--bt-border)] text-xs font-medium text-[var(--bt-text)] items-center gap-1.5 cursor-pointer"

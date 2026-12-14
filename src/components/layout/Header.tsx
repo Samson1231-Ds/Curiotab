@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { Bookmark, RotateCcw, Search, X } from 'lucide-react';
+import { Bookmark, Minus, RotateCcw, Search, Square, X } from 'lucide-react';
 import { Link, NavLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useBookTab } from '../../context/BookTabContext';
+import {
+  closeWindow,
+  isTauriDesktop,
+  minimizeWindow,
+  startWindowDragging,
+  toggleMaximizeWindow,
+} from '../../lib/tauri';
 import { CurioLogoMark } from '../ui/CurioLogoMark';
 import { ThemeSlider } from '../ui/ThemeSlider';
 import { ThemesMenu } from '../ui/ThemesMenu';
@@ -84,9 +91,23 @@ export function Header() {
     }
   };
 
+  const isDesktop = isTauriDesktop();
+
   return (
-    <header className="sticky top-0 z-40 bg-[var(--bt-surface)] border-b border-[var(--bt-border-strong)]">
-      <div className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10 min-h-[72px] py-3 flex flex-wrap items-center justify-between gap-4">
+    <header
+      data-tauri-drag-region={isDesktop ? true : undefined}
+      onMouseDown={(e) => {
+        if (!isDesktop || e.button !== 0) return;
+        const target = e.target as HTMLElement | null;
+        if (target?.closest('a, button, input, select, textarea, [role="button"]')) return;
+        void startWindowDragging();
+      }}
+      className="sticky top-0 z-40 bg-[var(--bt-surface)] border-b border-[var(--bt-border-strong)] select-none"
+    >
+      <div
+        data-tauri-drag-region={isDesktop ? true : undefined}
+        className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10 min-h-[64px] py-2.5 flex flex-wrap items-center justify-between gap-4"
+      >
         {/* Left: Clean frosted-glass logo mark + Brand link + About & My page */}
         <div className="flex items-center gap-4 lg:gap-6">
           <Link
@@ -214,6 +235,41 @@ export function Header() {
               </div>
             )}
           </div>
+
+          {isDesktop && (
+            <div
+              className="flex items-center gap-0.5 pl-2 ml-1 border-l border-[var(--bt-border)]"
+              aria-label="Window controls"
+            >
+              <button
+                type="button"
+                onClick={() => void minimizeWindow()}
+                aria-label="Minimize window"
+                title="Minimize"
+                className="w-8 h-8 rounded-[7px] inline-flex items-center justify-center text-[var(--bt-text-muted)] hover:text-[var(--bt-text)] hover:bg-[var(--bt-surface-2)] transition-colors cursor-pointer"
+              >
+                <Minus className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => void toggleMaximizeWindow()}
+                aria-label="Maximize or restore window"
+                title="Maximize"
+                className="w-8 h-8 rounded-[7px] inline-flex items-center justify-center text-[var(--bt-text-muted)] hover:text-[var(--bt-text)] hover:bg-[var(--bt-surface-2)] transition-colors cursor-pointer"
+              >
+                <Square className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => void closeWindow()}
+                aria-label="Close window"
+                title="Close"
+                className="w-8 h-8 rounded-[7px] inline-flex items-center justify-center text-[var(--bt-text-muted)] hover:text-[var(--bt-danger)] hover:bg-[var(--bt-danger-soft)] transition-colors cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </header>

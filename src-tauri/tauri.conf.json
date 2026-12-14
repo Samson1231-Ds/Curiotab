@@ -17,7 +17,9 @@
         "height": 840,
         "minWidth": 900,
         "minHeight": 640,
-        "resizable": true
+        "resizable": true,
+        "decorations": false,
+        "additionalBrowserArgs": "--disable-background-networking --disable-default-apps --disable-extensions --disable-sync --disk-cache-size=10485760 --js-flags=--optimize-for-size"
       }
     ],
     "security": {

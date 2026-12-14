@@ -254,7 +254,7 @@ export function AddSiteModal() {
               Add sites manually
             </h2>
             <p className="text-xs text-[var(--bt-text-muted)] mt-0.5">
-              Updates the live local directory and saves to your shelf
+              Updates your live local directory
             </p>
           </div>
           <button

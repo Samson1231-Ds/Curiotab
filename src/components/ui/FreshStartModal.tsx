@@ -8,16 +8,19 @@ export function FreshStartModal() {
     freshStartModalOpen,
     closeFreshStartModal,
     freshStart,
+    allSites,
     customSites,
     savedSites,
     pushToast,
   } = useBookTab();
 
   const [backedUp, setBackedUp] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   useEffect(() => {
     if (freshStartModalOpen) {
       setBackedUp(false);
+      setConfirmingDelete(false);
     }
   }, [freshStartModalOpen]);
 
@@ -32,10 +35,7 @@ export function FreshStartModal() {
 
   if (!freshStartModalOpen) return null;
 
-  const sitesToBackup =
-    customSites.length > 0
-      ? Array.from(new Map([...customSites, ...savedSites].map((s) => [s.slug, s])).values())
-      : savedSites;
+  const sitesToBackup = allSites;
 
   const handleBackup = () => {
     downloadSitesBackup(sitesToBackup, 'json');
@@ -87,10 +87,10 @@ export function FreshStartModal() {
             />
             <div className="text-xs text-[var(--bt-text)] space-y-1 leading-relaxed">
               <p className="font-semibold">
-                This removes all added sites ({customSites.length}) and clears your saved shelf ({savedSites.length}).
+                This removes all {allSites.length} sites (including built-in and {customSites.length} added) and clears your saved shelf ({savedSites.length}).
               </p>
               <p className="text-[var(--bt-text-muted)]">
-                Built-in curated directory sites remain intact. This action cannot be undone unless you save a backup first.
+                Your directory will start completely empty (0 sites). This cannot be undone unless you save a backup first.
               </p>
             </div>
           </div>
@@ -119,23 +119,51 @@ export function FreshStartModal() {
             </button>
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 pt-1">
-            <button
-              type="button"
-              onClick={closeFreshStartModal}
-              className="bt-btn h-9 px-4 rounded-[8px] bg-[var(--bt-surface-2)] border border-[var(--bt-border)] text-xs font-medium text-[var(--bt-text)] cursor-pointer"
+          {confirmingDelete ? (
+            <div
+              role="alert"
+              className="rounded-[10px] p-4 bg-[var(--bt-danger-soft)] border border-[var(--bt-danger)] space-y-3"
             >
-              Cancel
-            </button>
-            <button
-              type="button"
-              onClick={freshStart}
-              className="bt-btn h-9 px-4 rounded-[8px] bg-[var(--bt-danger)] hover:opacity-90 text-white border border-[var(--bt-border-strong)] text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
-            >
-              <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-              <span>Delete all &amp; reset</span>
-            </button>
-          </div>
+              <p className="text-xs font-semibold text-[var(--bt-danger)] leading-relaxed">
+                Final warning: All {allSites.length} sites, custom categories, tags, and saved bookmarks will be permanently deleted. Are you sure?
+              </p>
+              <div className="flex items-center justify-end gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setConfirmingDelete(false)}
+                  className="bt-btn h-9 px-3.5 rounded-[8px] bg-[var(--bt-surface)] border border-[var(--bt-border)] text-xs font-medium text-[var(--bt-text)] cursor-pointer"
+                >
+                  Go back
+                </button>
+                <button
+                  type="button"
+                  onClick={freshStart}
+                  className="bt-btn h-9 px-4 rounded-[8px] bg-[var(--bt-danger)] hover:opacity-90 text-white border border-[var(--bt-border-strong)] text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                  <span>Yes, delete everything</span>
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex items-center justify-end gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={closeFreshStartModal}
+                className="bt-btn h-9 px-4 rounded-[8px] bg-[var(--bt-surface-2)] border border-[var(--bt-border)] text-xs font-medium text-[var(--bt-text)] cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmingDelete(true)}
+                className="bt-btn h-9 px-4 rounded-[8px] bg-[var(--bt-danger)] hover:opacity-90 text-white border border-[var(--bt-border-strong)] text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                <span>Delete all &amp; reset</span>
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>

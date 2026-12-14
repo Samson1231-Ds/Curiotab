@@ -16,6 +16,7 @@ import {
   loadCustomCategories,
   loadCustomSites,
   loadCustomTags,
+  loadDefaultsCleared,
   loadSavedSlugs,
   loadSiteNotes,
   loadSiteOverrides,
@@ -36,14 +37,17 @@ import {
   getStoredTheme,
   resolveTheme,
 } from '../lib/theme';
+import { loadDesktopPreferences, saveDesktopPreferences } from '../lib/tauri';
 import type {
   Category,
   CustomSiteInput,
   PriceModel,
   Site,
   SiteOverride,
+  SortOption,
   ThemePalette,
   ThemePreference,
+  ViewMode,
 } from '../types/site';
 
 export interface ToastItem {
@@ -92,6 +96,12 @@ interface BookTabContextValue {
   toggleLightDark: () => void;
   palette: ThemePalette;
   setPalette: (palette: ThemePalette) => void;
+  sidebarOpen: boolean;
+  setSidebarOpen: (open: boolean) => void;
+  preferredViewMode: ViewMode;
+  setPreferredViewMode: (view: ViewMode) => void;
+  preferredSort: SortOption;
+  setPreferredSort: (sort: SortOption) => void;
   pushToast: (message: string, tone?: ToastItem['tone']) => void;
   addModalOpen: boolean;
   addModalDefaultCategory: string;
@@ -149,6 +159,7 @@ function BookTabStateProvider({ children }: { children: ReactNode }) {
 
   const [savedSlugs, setSavedSlugs] = useState<string[]>(() => loadSavedSlugs());
   const [customSites, setCustomSites] = useState<Site[]>(() => loadCustomSites());
+  const [defaultsCleared, setDefaultsCleared] = useState<boolean>(() => loadDefaultsCleared());
   const [customCategories, setCustomCategories] = useState<Category[]>(() => loadCustomCategories());
   const [customTags, setCustomTags] = useState<string[]>(() => loadCustomTags());
   const [siteOverrides, setSiteOverrides] = useState<Record<string, SiteOverride>>(() =>
@@ -161,6 +172,78 @@ function BookTabStateProvider({ children }: { children: ReactNode }) {
     resolveTheme(getStoredTheme()),
   );
   const [palette, setPaletteState] = useState<ThemePalette>(() => getStoredPalette());
+  const [sidebarOpen, setSidebarOpenState] = useState<boolean>(() => {
+    try {
+      const raw = localStorage.getItem('curiotab_sidebar_open');
+      return raw === null ? true : raw === 'true';
+    } catch {
+      return true;
+    }
+  });
+  const [preferredViewMode, setPreferredViewModeState] = useState<ViewMode>(() => {
+    try {
+      const raw = localStorage.getItem('curiotab_view_mode');
+      return raw === 'grid' || raw === 'list' ? raw : 'gallery';
+    } catch {
+      return 'gallery';
+    }
+  });
+  const [preferredSort, setPreferredSortState] = useState<SortOption>(() => {
+    try {
+      const raw = localStorage.getItem('curiotab_sort');
+      return raw === 'newest' || raw === 'shuffle' ? raw : 'az';
+    } catch {
+      return 'az';
+    }
+  });
+
+  // Hydrate persisted desktop preferences on startup
+  useEffect(() => {
+    let active = true;
+    loadDesktopPreferences().then((prefs) => {
+      if (!active || !prefs) return;
+      if (prefs.theme === 'light' || prefs.theme === 'dark' || prefs.theme === 'system') {
+        setThemeState(prefs.theme);
+        setResolvedTheme(applyTheme(prefs.theme));
+      }
+      if (
+        prefs.palette === 'sunlit-paper' ||
+        prefs.palette === 'sage-linen' ||
+        prefs.palette === 'warm-honey' ||
+        prefs.palette === 'amber-clay'
+      ) {
+        setPaletteState(prefs.palette);
+        applyPalette(prefs.palette);
+      }
+      if (typeof prefs.sidebarOpen === 'boolean') {
+        setSidebarOpenState(prefs.sidebarOpen);
+        try {
+          localStorage.setItem('curiotab_sidebar_open', String(prefs.sidebarOpen));
+        } catch {
+          // ignore
+        }
+      }
+      if (prefs.viewMode === 'gallery' || prefs.viewMode === 'grid' || prefs.viewMode === 'list') {
+        setPreferredViewModeState(prefs.viewMode);
+        try {
+          localStorage.setItem('curiotab_view_mode', prefs.viewMode);
+        } catch {
+          // ignore
+        }
+      }
+      if (prefs.sort === 'az' || prefs.sort === 'newest' || prefs.sort === 'shuffle') {
+        setPreferredSortState(prefs.sort);
+        try {
+          localStorage.setItem('curiotab_sort', prefs.sort);
+        } catch {
+          // ignore
+        }
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [addModalDefaultCategory, setAddModalDefaultCategory] = useState('utilities');
@@ -199,6 +282,7 @@ function BookTabStateProvider({ children }: { children: ReactNode }) {
   const setTheme = useCallback((next: ThemePreference) => {
     setThemeState(next);
     setResolvedTheme(applyTheme(next));
+    void saveDesktopPreferences({ theme: next });
   }, []);
 
   const toggleLightDark = useCallback(() => {
@@ -206,6 +290,7 @@ function BookTabStateProvider({ children }: { children: ReactNode }) {
       const currentResolved = resolveTheme(prev);
       const next: ThemePreference = currentResolved === 'dark' ? 'light' : 'dark';
       setResolvedTheme(applyTheme(next));
+      void saveDesktopPreferences({ theme: next });
       return next;
     });
   }, []);
@@ -213,6 +298,37 @@ function BookTabStateProvider({ children }: { children: ReactNode }) {
   const setPalette = useCallback((next: ThemePalette) => {
     setPaletteState(next);
     applyPalette(next);
+    void saveDesktopPreferences({ palette: next });
+  }, []);
+
+  const setSidebarOpen = useCallback((open: boolean) => {
+    setSidebarOpenState(open);
+    try {
+      localStorage.setItem('curiotab_sidebar_open', String(open));
+    } catch {
+      // ignore
+    }
+    void saveDesktopPreferences({ sidebarOpen: open });
+  }, []);
+
+  const setPreferredViewMode = useCallback((view: ViewMode) => {
+    setPreferredViewModeState(view);
+    try {
+      localStorage.setItem('curiotab_view_mode', view);
+    } catch {
+      // ignore
+    }
+    void saveDesktopPreferences({ viewMode: view });
+  }, []);
+
+  const setPreferredSort = useCallback((sortOpt: SortOption) => {
+    setPreferredSortState(sortOpt);
+    try {
+      localStorage.setItem('curiotab_sort', sortOpt);
+    } catch {
+      // ignore
+    }
+    void saveDesktopPreferences({ sort: sortOpt });
   }, []);
 
   const allCategories = useMemo(
@@ -225,9 +341,14 @@ function BookTabStateProvider({ children }: { children: ReactNode }) {
     [allCategories],
   );
 
-  // Shared live directory: default curated sites + any added sites + local overrides/notes
+  const activeDefaults = useMemo(
+    () => (defaultsCleared ? [] : DEFAULT_SITES),
+    [defaultsCleared],
+  );
+
+  // Shared live directory: default curated sites (unless cleared) + any added sites + local overrides/notes
   const allSites = useMemo(() => {
-    const merged = [...customSites, ...DEFAULT_SITES];
+    const merged = [...customSites, ...activeDefaults];
     const hasNotes = Object.keys(notes).length > 0;
     const hasOverrides = Object.keys(siteOverrides).length > 0;
     if (!hasNotes && !hasOverrides) return merged;
@@ -242,7 +363,7 @@ function BookTabStateProvider({ children }: { children: ReactNode }) {
         ...(nextNote !== undefined ? { note: nextNote } : {}),
       };
     });
-  }, [customSites, notes, siteOverrides]);
+  }, [activeDefaults, customSites, notes, siteOverrides]);
 
   const savedSet = useMemo(() => new Set(savedSlugs), [savedSlugs]);
 
@@ -411,7 +532,7 @@ function BookTabStateProvider({ children }: { children: ReactNode }) {
 
   const addCustomSite = useCallback(
     (input: CustomSiteInput) => {
-      const existingSlugs = new Set([...DEFAULT_SITES, ...customSites].map((s) => s.slug));
+      const existingSlugs = new Set([...activeDefaults, ...customSites].map((s) => s.slug));
       const { site, error } = createCustomSite(input, existingSlugs, validCategoryIds);
       if (!site || error) {
         return { ok: false, error: error ?? 'Could not add site.' };
@@ -420,13 +541,6 @@ function BookTabStateProvider({ children }: { children: ReactNode }) {
       const nextCustom = [site, ...customSites];
       setCustomSites(nextCustom);
       persistCustomSites(nextCustom);
-
-      setSavedSlugs((prev) => {
-        if (prev.includes(site.slug)) return prev;
-        const next = [site.slug, ...prev];
-        persistSavedSlugs(next);
-        return next;
-      });
 
       if (site.note) {
         setNotes((prev) => {
@@ -437,19 +551,19 @@ function BookTabStateProvider({ children }: { children: ReactNode }) {
       }
 
       pushToast(
-        `Added "${site.name}" — directory now has ${DEFAULT_SITES.length + nextCustom.length} sites`,
+        `Added "${site.name}" — directory now has ${activeDefaults.length + nextCustom.length} sites`,
         'success',
       );
       return { ok: true, site };
     },
-    [customSites, pushToast, validCategoryIds],
+    [activeDefaults.length, customSites, pushToast, validCategoryIds],
   );
 
   const bulkImportSites = useCallback(
     (inputs: CustomSiteInput[]) => {
-      const existingSlugs = new Set([...DEFAULT_SITES, ...customSites].map((s) => s.slug));
+      const existingSlugs = new Set([...activeDefaults, ...customSites].map((s) => s.slug));
       const existingUrls = new Set(
-        [...DEFAULT_SITES, ...customSites].map((s) => s.url.replace(/\/+$/, '').toLowerCase()),
+        [...activeDefaults, ...customSites].map((s) => s.url.replace(/\/+$/, '').toLowerCase()),
       );
 
       const newSites: Site[] = [];
@@ -484,13 +598,6 @@ function BookTabStateProvider({ children }: { children: ReactNode }) {
         setCustomSites(nextCustom);
         persistCustomSites(nextCustom);
 
-        const newSlugs = newSites.map((s) => s.slug);
-        setSavedSlugs((prev) => {
-          const next = Array.from(new Set([...newSlugs, ...prev]));
-          persistSavedSlugs(next);
-          return next;
-        });
-
         const newNotes = newSites.reduce<Record<string, string>>((acc, s) => {
           if (s.note) acc[s.slug] = s.note;
           return acc;
@@ -508,7 +615,7 @@ function BookTabStateProvider({ children }: { children: ReactNode }) {
 
       return { added: newSites.length, skipped, errors };
     },
-    [customSites, pushToast, validCategoryIds],
+    [activeDefaults, customSites, pushToast, validCategoryIds],
   );
 
   const removeCustomSite = useCallback(
@@ -566,7 +673,8 @@ function BookTabStateProvider({ children }: { children: ReactNode }) {
   );
 
   const freshStart = useCallback(() => {
-    clearAllAddedData();
+    clearAllAddedData(true);
+    setDefaultsCleared(true);
     setCustomSites([]);
     setSavedSlugs([]);
     setNotes({});
@@ -574,7 +682,7 @@ function BookTabStateProvider({ children }: { children: ReactNode }) {
     setCustomTags([]);
     setSiteOverrides({});
     setFreshStartModalOpen(false);
-    pushToast('Fresh start complete. All added sites and saved shelves cleared.', 'info');
+    pushToast('Fresh start complete. All sites and saved shelves cleared.', 'info');
   }, [pushToast]);
 
   const savedSites = useMemo(() => {
@@ -607,7 +715,7 @@ function BookTabStateProvider({ children }: { children: ReactNode }) {
   const value = useMemo(
     () => ({
       allSites,
-      defaultSites: DEFAULT_SITES,
+      defaultSites: activeDefaults,
       customSites,
       allCategories,
       customCategories,
@@ -637,6 +745,12 @@ function BookTabStateProvider({ children }: { children: ReactNode }) {
       toggleLightDark,
       palette,
       setPalette,
+      sidebarOpen,
+      setSidebarOpen,
+      preferredViewMode,
+      setPreferredViewMode,
+      preferredSort,
+      setPreferredSort,
       pushToast,
       addModalOpen,
       addModalDefaultCategory,
@@ -674,6 +788,12 @@ function BookTabStateProvider({ children }: { children: ReactNode }) {
       toggleLightDark,
       palette,
       setPalette,
+      sidebarOpen,
+      setSidebarOpen,
+      preferredViewMode,
+      setPreferredViewMode,
+      preferredSort,
+      setPreferredSort,
       pushToast,
       addModalOpen,
       addModalDefaultCategory,

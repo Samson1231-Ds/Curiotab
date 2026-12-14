@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { BrowserRouter, HashRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { isTauriDesktop, openExternalUrl } from './lib/tauri';
 import { FreshStartModal } from './components/ui/FreshStartModal';
 import { Footer } from './components/layout/Footer';
 import { Header } from './components/layout/Header';
@@ -24,6 +25,28 @@ function ScrollToTop() {
 const isFileProtocol =
   typeof window !== 'undefined' && window.location.protocol === 'file:';
 
+function ExternalLinkInterceptor() {
+  useEffect(() => {
+    if (!isTauriDesktop()) return;
+    const onClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      const anchor = target?.closest('a[href]') as HTMLAnchorElement | null;
+      if (!anchor) return;
+      const href = anchor.getAttribute('href') ?? '';
+      if (
+        (anchor.target === '_blank' || href.startsWith('http://') || href.startsWith('https://')) &&
+        (href.startsWith('http://') || href.startsWith('https://'))
+      ) {
+        e.preventDefault();
+        void openExternalUrl(href);
+      }
+    };
+    document.addEventListener('click', onClick);
+    return () => document.removeEventListener('click', onClick);
+  }, []);
+  return null;
+}
+
 export function App() {
   const Router = isFileProtocol ? HashRouter : BrowserRouter;
 
@@ -31,6 +54,7 @@ export function App() {
     <BookTabProvider>
       <Router>
         <ScrollToTop />
+        <ExternalLinkInterceptor />
         <div className="min-h-screen flex flex-col bg-[var(--bt-bg)] text-[var(--bt-text)]">
           <a href="#main-content" className="skip-link">
             Skip to content
