@@ -1,13 +1,14 @@
 <a id="readme-top"></a>
 
-![alt text](image.png)
-
 <div align="center">
   <a href="https://github.com/Samson1231-Ds/Curiotab">
     <img src="public/logo.jpg" alt="CurioTab Logo" width="84" height="84">
   </a>
 
   <h1 align="center">CurioTab</h1>
+
+  <img src="https://github.com/Samson1231-Ds/Curiotab/raw/main/image.png" alt="Alt text">
+
 
   <p align="center">
     A local-first curated web directory and bookmark shelf built with React, TypeScript, and Tauri (Rust).
