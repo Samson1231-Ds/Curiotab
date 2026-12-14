@@ -1,13 +1,20 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  authenticateLocalProfile,
+  exportSitesAsCsv,
+  parseCsvSites,
+  parseImportDocument,
+  parseJsonSites,
+} from '../../src/lib/importExport';
+import {
+  clearAllAddedData,
   createCustomSite,
   exportSitesAsDefaultJson,
   loadCustomSites,
   loadSavedSlugs,
+  loadSiteNotes,
   persistCustomSites,
   persistSavedSlugs,
-  registerLocalProfile,
+  persistSiteNotes,
 } from '../../src/lib/storage';
 
 function createMemoryStorage(): Storage {
@@ -34,7 +41,7 @@ function createMemoryStorage(): Storage {
   };
 }
 
-describe('custom site creation, profiles & JSON export', () => {
+describe('custom site creation, fresh start & CSV/JSON import/export', () => {
   beforeEach(() => {
     vi.stubGlobal('localStorage', createMemoryStorage());
   });
@@ -77,35 +84,55 @@ describe('custom site creation, profiles & JSON export', () => {
     expect(parsed.sites[0].slug).toBe('test');
   });
 
-  it('gives newly signed-up private profiles a clean empty shelf isolated from guest saves while sharing added directory sites', () => {
-    // Guest saves a curated site and adds 1 custom site (53 -> 54)
-    persistSavedSlugs(['common-tools'], null);
+  it('clears all added sites, saved slugs, and notes on fresh start', () => {
+    persistSavedSlugs(['common-tools']);
     const { site } = createCustomSite(
       { name: 'Cool Tool', url: 'https://cooltool.example.com', category: 'utilities' },
       new Set(),
     );
     persistCustomSites([site!]);
+    persistSiteNotes({ 'common-tools': 'Great utility' });
 
-    // Sign up for a private profile
-    const reg = registerLocalProfile({
-      username: 'sam_private',
-      displayName: 'Sam',
-      passcode: '1234',
-    });
-    expect(reg.error).toBeUndefined();
-    expect(reg.profile).toBeDefined();
-
-    // Private profile starts completely clean (0 saved tabs from guest)
-    expect(loadSavedSlugs(reg.profile!.id)).toEqual([]);
-    expect(loadSavedSlugs(null)).toEqual(['common-tools']);
-
-    // Shared custom directory additions remain live across both pages
+    expect(loadSavedSlugs()).toEqual(['common-tools']);
     expect(loadCustomSites()).toHaveLength(1);
+    expect(loadSiteNotes()).toEqual({ 'common-tools': 'Great utility' });
 
-    // Authenticating works and rejecting wrong passcode fails
-    expect(authenticateLocalProfile({ username: 'sam_private', passcode: 'wrong' }).error).toBeDefined();
-    expect(authenticateLocalProfile({ username: 'sam_private', passcode: '1234' }).profile?.id).toBe(
-      reg.profile!.id,
+    clearAllAddedData();
+
+    expect(loadSavedSlugs()).toEqual([]);
+    expect(loadCustomSites()).toEqual([]);
+    expect(loadSiteNotes()).toEqual({});
+  });
+
+  it('parses CSV and JSON documents and exports CSV', () => {
+    const csv = `name,url,description,category,priceModel,tags,note
+Excalidraw,https://excalidraw.com,"Sketch, draw & diagram",dev-design,open-source,canvas;diagram,Handy tool`;
+    const csvRes = parseCsvSites(csv);
+    expect(csvRes.error).toBeUndefined();
+    expect(csvRes.inputs).toHaveLength(1);
+    expect(csvRes.inputs[0]).toMatchObject({
+      name: 'Excalidraw',
+      url: 'https://excalidraw.com',
+      description: 'Sketch, draw & diagram',
+      category: 'dev-design',
+      priceModel: 'open-source',
+      tags: ['canvas', 'diagram'],
+      note: 'Handy tool',
+    });
+
+    const jsonRes = parseJsonSites(
+      JSON.stringify([{ name: 'Ray.so', url: 'https://ray.so', category: 'utilities' }]),
     );
+    expect(jsonRes.error).toBeUndefined();
+    expect(jsonRes.inputs).toHaveLength(1);
+
+    const autoCsv = parseImportDocument(csv, 'bookmarks.csv');
+    expect(autoCsv.format).toBe('csv');
+    expect(autoCsv.inputs).toHaveLength(1);
+
+    const { site } = createCustomSite(csvRes.inputs[0], new Set());
+    const exportedCsv = exportSitesAsCsv([site!]);
+    expect(exportedCsv).toContain('name,url,description,category,priceModel,tags,note');
+    expect(exportedCsv).toContain('"Sketch, draw & diagram"');
   });
 });

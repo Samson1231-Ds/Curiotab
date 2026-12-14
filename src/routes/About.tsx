@@ -7,7 +7,7 @@ import { useBookTab } from '../context/BookTabContext';
 import { CATEGORIES, COLLECTIONS } from '../lib/sites';
 
 export function About() {
-  const { allSites, savedSites, currentUser, openAddModal, openAuthModal } = useBookTab();
+  const { allSites, savedSites, openAddModal } = useBookTab();
 
   return (
     <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-10 py-8 pb-16 space-y-12">
@@ -72,7 +72,7 @@ export function About() {
                 {savedSites.length}
               </div>
               <div className="text-xs text-[var(--bt-text-muted)] mt-1">
-                {currentUser ? `@${currentUser.username} saved` : 'Guest shelf saved'}
+                Saved on shelf
               </div>
             </div>
           </div>
@@ -93,8 +93,7 @@ export function About() {
             </h2>
             <p className="text-sm text-[var(--bt-text-muted)] leading-relaxed">
               The directory begins with 53 hand-picked tools and grows live whenever you contribute
-              a new website—updating the index count immediately across both guest mode and private
-              profiles.
+              a new website or import a CSV/JSON list.
             </p>
           </article>
 
@@ -105,12 +104,11 @@ export function About() {
               </span>
             </span>
             <h2 className="font-editorial text-2xl text-[var(--bt-text)]">
-              Clean private profiles
+              Local-first desktop
             </h2>
             <p className="text-sm text-[var(--bt-text-muted)] leading-relaxed">
-              Create your own private profile in one step. Every new profile starts with a clean
-              shelf—zero bookmarks carried over from guest mode—while retaining full search, custom
-              notes, and JSON export.
+              Built to run locally without cloud accounts or sign-ins. Use Fresh start anytime to
+              back up and reset your shelf cleanly.
             </p>
           </article>
 
@@ -140,7 +138,7 @@ export function About() {
               Ready to build your shelf
             </h2>
             <p className="text-sm text-[var(--bt-text-muted)]">
-              Browse the catalog, add a favorite site, or set up a private profile.
+              Browse the catalog, add a favorite site, or import a CSV/JSON list.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -159,16 +157,13 @@ export function About() {
               <Plus className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
               <span>Add site</span>
             </button>
-            {!currentUser && (
-              <button
-                type="button"
-                onClick={() => openAuthModal('signup')}
-                className="bt-btn h-10 px-4 rounded-[8px] bg-[var(--bt-surface-2)] hover:border-[var(--bt-border-strong)] border border-[var(--bt-border)] text-sm font-medium text-[var(--bt-text)] inline-flex items-center gap-1.5 cursor-pointer"
-              >
-                <Bookmark className="w-4 h-4 text-[var(--bt-bookmark)]" strokeWidth={1.75} aria-hidden="true" />
-                <span>Sign up</span>
-              </button>
-            )}
+            <Link
+              to="/my"
+              className="bt-btn h-10 px-4 rounded-[8px] bg-[var(--bt-surface-2)] hover:border-[var(--bt-border-strong)] border border-[var(--bt-border)] text-sm font-medium text-[var(--bt-text)] inline-flex items-center gap-1.5"
+            >
+              <Bookmark className="w-4 h-4 text-[var(--bt-bookmark)]" strokeWidth={1.75} aria-hidden="true" />
+              <span>My page</span>
+            </Link>
           </div>
         </section>
       </RevealOnScroll>

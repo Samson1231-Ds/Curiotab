@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Bookmark, LogIn, LogOut, Search, Sparkles, User, X } from 'lucide-react';
+import { Bookmark, RotateCcw, Search, X } from 'lucide-react';
 import { Link, NavLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useBookTab } from '../../context/BookTabContext';
 import { CurioLogoMark } from '../ui/CurioLogoMark';
@@ -10,9 +10,7 @@ export function Header() {
   const {
     allSites,
     savedSites,
-    currentUser,
-    logOut,
-    openAuthModal,
+    openFreshStartModal,
     toggleLightDark,
   } = useBookTab();
   const location = useLocation();
@@ -20,9 +18,7 @@ export function Header() {
   const [searchParams, setSearchParams] = useSearchParams();
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  const [loginHovered, setLoginHovered] = useState(false);
-  const [userMenuOpen, setUserMenuOpen] = useState(false);
-  const userMenuRef = useRef<HTMLDivElement>(null);
+  const [freshHovered, setFreshHovered] = useState(false);
 
   const isHome = location.pathname === '/';
   const urlQuery = isHome ? (searchParams.get('q') ?? '') : '';
@@ -31,17 +27,6 @@ export function Header() {
   useEffect(() => {
     setInputValue(urlQuery);
   }, [urlQuery]);
-
-  useEffect(() => {
-    if (!userMenuOpen) return;
-    const onPointerDown = (e: MouseEvent) => {
-      if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
-        setUserMenuOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', onPointerDown);
-    return () => document.removeEventListener('mousedown', onPointerDown);
-  }, [userMenuOpen]);
 
   // Global keyboard shortcut '/' or 'f' to focus search
   useEffect(() => {
@@ -201,122 +186,34 @@ export function Header() {
           <ThemeSlider />
           <ThemesMenu />
 
-          {/* Login / Profile control */}
-          {currentUser ? (
-            <div ref={userMenuRef} className="relative">
-              <button
-                type="button"
-                onClick={() => setUserMenuOpen((prev) => !prev)}
-                aria-expanded={userMenuOpen}
-                className="bt-btn h-9 px-3 rounded-[8px] bg-[var(--bt-surface-2)] hover:border-[var(--bt-border-strong)] border border-[var(--bt-border)] text-xs font-medium text-[var(--bt-text)] inline-flex items-center gap-1.5 cursor-pointer"
-              >
-                <span className="w-2 h-2 rounded-full bg-[var(--bt-success)]" aria-hidden="true" />
-                <User className="w-3.5 h-3.5 text-[var(--bt-accent)]" strokeWidth={1.75} aria-hidden="true" />
-                <span className="max-w-[90px] truncate hidden md:inline">{currentUser.displayName}</span>
-              </button>
-
-              {userMenuOpen && (
-                <div
-                  role="dialog"
-                  aria-label="Profile menu"
-                  className="bt-popover-in absolute right-0 mt-2 w-60 rounded-[12px] paper-panel-strong p-3 z-50 space-y-2.5"
-                >
-                  <div className="pb-2 border-b border-dashed border-[var(--bt-border)]">
-                    <div className="text-xs font-semibold text-[var(--bt-text)]">
-                      {currentUser.displayName}
-                    </div>
-                    <div className="font-mono-tabular text-[11px] text-[var(--bt-text-subtle)]">
-                      @{currentUser.username} · Private shelf
-                    </div>
-                  </div>
-                  <Link
-                    to="/my"
-                    onClick={() => setUserMenuOpen(false)}
-                    className="w-full px-2.5 py-2 rounded-[7px] text-xs font-medium text-[var(--bt-text)] hover:bg-[var(--bt-surface-2)] flex items-center justify-between"
-                  >
-                    <span>Open My page</span>
-                    <span className="font-mono-tabular text-[var(--bt-accent)]">
-                      {savedSites.length} saved
-                    </span>
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setUserMenuOpen(false);
-                      logOut();
-                    }}
-                    className="w-full px-2.5 py-2 rounded-[7px] text-xs font-medium text-[var(--bt-danger)] hover:bg-[var(--bt-danger-soft)] flex items-center gap-2 cursor-pointer"
-                  >
-                    <LogOut className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-                    <span>Sign out to guest mode</span>
-                  </button>
-                </div>
-              )}
-            </div>
-          ) : (
-            <div
-              className="relative"
-              onMouseEnter={() => setLoginHovered(true)}
-              onMouseLeave={() => setLoginHovered(false)}
+          {/* Fresh start control */}
+          <div
+            className="relative"
+            onMouseEnter={() => setFreshHovered(true)}
+            onMouseLeave={() => setFreshHovered(false)}
+          >
+            <button
+              type="button"
+              onClick={openFreshStartModal}
+              onFocus={() => setFreshHovered(true)}
+              onBlur={() => setFreshHovered(false)}
+              className="bt-btn h-9 px-3 rounded-[8px] bg-[var(--bt-surface-2)] hover:border-[var(--bt-danger)]/60 hover:text-[var(--bt-danger)] border border-[var(--bt-border)] text-xs font-medium text-[var(--bt-text)] inline-flex items-center gap-1.5 cursor-pointer"
             >
-              <button
-                type="button"
-                onClick={() => openAuthModal('login')}
-                onFocus={() => setLoginHovered(true)}
-                onBlur={(e) => {
-                  if (!e.currentTarget.parentElement?.contains(e.relatedTarget as Node)) {
-                    setLoginHovered(false);
-                  }
-                }}
-                className="bt-btn h-9 px-3 rounded-[8px] bg-[var(--bt-surface-2)] hover:border-[var(--bt-border-strong)] border border-[var(--bt-border)] text-xs font-medium text-[var(--bt-text)] inline-flex items-center gap-1.5 cursor-pointer"
-              >
-                <LogIn className="w-3.5 h-3.5 text-[var(--bt-accent)]" strokeWidth={1.75} aria-hidden="true" />
-                <span>Log in</span>
-              </button>
+              <RotateCcw className="w-3.5 h-3.5 text-[var(--bt-danger)]" strokeWidth={1.75} aria-hidden="true" />
+              <span>Fresh start</span>
+            </button>
 
-              {loginHovered && (
-                <div
-                  role="tooltip"
-                  className="bt-popover-in absolute right-0 top-full pt-2 w-64 z-50"
-                >
-                  <div className="paper-panel-strong rounded-[11px] p-3.5 space-y-2.5">
-                    <div className="flex items-start gap-2.5">
-                      <span className="glass-icon-wrap rounded-[7px] shrink-0 mt-0.5">
-                        <span className="glass-icon-badge w-7 h-7 rounded-[7px] flex items-center justify-center text-[var(--bt-accent)]">
-                          <Sparkles className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-                        </span>
-                      </span>
-                      <p className="text-xs text-[var(--bt-text)] leading-relaxed">
-                        Want a private profile for yourself? Sign up to create one.
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setLoginHovered(false);
-                          openAuthModal('signup');
-                        }}
-                        className="bt-btn flex-1 h-8 px-2.5 rounded-[6px] bg-[var(--bt-accent)] hover:bg-[var(--bt-accent-hover)] text-[var(--bt-on-accent)] border border-[var(--bt-border-strong)] text-xs font-medium cursor-pointer"
-                      >
-                        Sign up
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setLoginHovered(false);
-                          openAuthModal('login');
-                        }}
-                        className="bt-btn h-8 px-2.5 rounded-[6px] bg-[var(--bt-surface-2)] border border-[var(--bt-border)] text-xs font-medium text-[var(--bt-text)] cursor-pointer"
-                      >
-                        Log in
-                      </button>
-                    </div>
-                  </div>
+            {freshHovered && (
+              <div
+                role="tooltip"
+                className="bt-popover-in absolute right-0 top-full pt-2 w-60 z-50 pointer-events-none"
+              >
+                <div className="paper-panel-strong rounded-[11px] p-3 text-xs text-[var(--bt-text)] leading-relaxed">
+                  Remove all added sites and clear your saved shelf. Prompts to create a backup first.
                 </div>
-              )}
-            </div>
-          )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </header>

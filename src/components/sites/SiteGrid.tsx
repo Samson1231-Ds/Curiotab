@@ -8,6 +8,9 @@ interface SiteGridProps {
   viewMode?: ViewMode;
   showRemoveCustom?: boolean;
   pageSize?: number;
+  selectable?: boolean;
+  selectedSlugs?: Set<string>;
+  onToggleSelect?: (slug: string) => void;
 }
 
 export function SiteGrid({
@@ -15,6 +18,9 @@ export function SiteGrid({
   viewMode = 'gallery',
   showRemoveCustom = false,
   pageSize = 24,
+  selectable = false,
+  selectedSlugs,
+  onToggleSelect,
 }: SiteGridProps) {
   const { savedSet, toggleSave, removeCustomSite } = useBookTab();
   const [visibleCount, setVisibleCount] = useState(pageSize);
@@ -45,6 +51,9 @@ export function SiteGrid({
             onToggleSave={toggleSave}
             onRemoveCustom={removeCustomSite}
             showRemoveCustom={showRemoveCustom}
+            selectable={selectable}
+            selected={selectedSlugs?.has(site.slug) ?? false}
+            onToggleSelect={onToggleSelect}
           />
         ))}
       </div>

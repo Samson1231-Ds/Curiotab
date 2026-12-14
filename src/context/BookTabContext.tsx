@@ -8,24 +8,27 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { DEFAULT_SITES } from '../lib/sites';
+import { CATEGORIES, DEFAULT_SITES } from '../lib/sites';
 import {
-  authenticateLocalProfile,
+  clearAllAddedData,
   createCustomSite,
   CUSTOM_SITES_KEY,
-  getActiveProfileId,
-  getNotesKey,
-  getSavedSlugsKey,
+  loadCustomCategories,
   loadCustomSites,
-  loadProfiles,
+  loadCustomTags,
   loadSavedSlugs,
   loadSiteNotes,
-  persistActiveProfileId,
+  loadSiteOverrides,
+  NOTES_KEY,
+  persistCustomCategories,
   persistCustomSites,
+  persistCustomTags,
   persistSavedSlugs,
   persistSiteNotes,
-  registerLocalProfile,
+  persistSiteOverrides,
+  SAVED_SLUGS_KEY,
 } from '../lib/storage';
+import { slugify } from '../lib/url';
 import {
   applyPalette,
   applyTheme,
@@ -34,12 +37,13 @@ import {
   resolveTheme,
 } from '../lib/theme';
 import type {
+  Category,
   CustomSiteInput,
   PriceModel,
   Site,
+  SiteOverride,
   ThemePalette,
   ThemePreference,
-  UserProfile,
 } from '../types/site';
 
 export interface ToastItem {
@@ -58,35 +62,36 @@ interface BookTabContextValue {
   allSites: Site[];
   defaultSites: Site[];
   customSites: Site[];
+  allCategories: Category[];
+  customCategories: Category[];
+  customTags: string[];
+  addCustomCategory: (label: string) => { ok: boolean; error?: string; category?: Category };
+  addCustomTag: (tag: string) => { ok: boolean; error?: string; tag?: string };
+  bulkAssignCategory: (slugs: string[], categoryId: string) => void;
+  bulkAddTags: (slugs: string[], tags: string[]) => void;
   savedSlugs: string[];
   savedSet: Set<string>;
   savedSites: Site[];
   isSaved: (slug: string) => boolean;
   toggleSave: (slug: string) => void;
+  bulkToggleSave: (slugs: string[], save: boolean) => void;
   addCustomSite: (input: CustomSiteInput) => { ok: boolean; error?: string; site?: Site };
   bulkImportSites: (
     inputs: CustomSiteInput[],
   ) => { added: number; skipped: number; errors: string[] };
   removeCustomSite: (slug: string) => void;
+  bulkRemoveCustomSites: (slugs: string[]) => void;
   updateSiteNote: (slug: string, note: string) => void;
+  freshStart: () => void;
+  freshStartModalOpen: boolean;
+  openFreshStartModal: () => void;
+  closeFreshStartModal: () => void;
   theme: ThemePreference;
   resolvedTheme: 'light' | 'dark';
   setTheme: (theme: ThemePreference) => void;
   toggleLightDark: () => void;
   palette: ThemePalette;
   setPalette: (palette: ThemePalette) => void;
-  currentUser: UserProfile | null;
-  profilesCount: number;
-  signUp: (input: { username: string; displayName?: string; passcode: string }) => {
-    ok: boolean;
-    error?: string;
-  };
-  logIn: (input: { username: string; passcode: string }) => { ok: boolean; error?: string };
-  logOut: () => void;
-  authModalOpen: boolean;
-  authModalMode: 'login' | 'signup';
-  openAuthModal: (mode?: 'login' | 'signup') => void;
-  closeAuthModal: () => void;
   pushToast: (message: string, tone?: ToastItem['tone']) => void;
   addModalOpen: boolean;
   addModalDefaultCategory: string;
@@ -138,26 +143,18 @@ function ToastProvider({ children }: { children: ReactNode }) {
   return <ToastContext.Provider value={value}>{children}</ToastContext.Provider>;
 }
 
-function resolveInitialUser(): UserProfile | null {
-  const id = getActiveProfileId();
-  if (!id) return null;
-  return loadProfiles().find((p) => p.id === id) ?? null;
-}
-
 function BookTabStateProvider({ children }: { children: ReactNode }) {
   const toastCtx = useContext(ToastContext)!;
   const { pushToast } = toastCtx;
 
-  const [currentUser, setCurrentUser] = useState<UserProfile | null>(() => resolveInitialUser());
-  const [profilesCount, setProfilesCount] = useState<number>(() => loadProfiles().length);
-
-  const activeProfileId = currentUser?.id ?? null;
-
-  const [savedSlugs, setSavedSlugs] = useState<string[]>(() => loadSavedSlugs(activeProfileId));
+  const [savedSlugs, setSavedSlugs] = useState<string[]>(() => loadSavedSlugs());
   const [customSites, setCustomSites] = useState<Site[]>(() => loadCustomSites());
-  const [notes, setNotes] = useState<Record<string, string>>(() =>
-    loadSiteNotes(activeProfileId),
+  const [customCategories, setCustomCategories] = useState<Category[]>(() => loadCustomCategories());
+  const [customTags, setCustomTags] = useState<string[]>(() => loadCustomTags());
+  const [siteOverrides, setSiteOverrides] = useState<Record<string, SiteOverride>>(() =>
+    loadSiteOverrides(),
   );
+  const [notes, setNotes] = useState<Record<string, string>>(() => loadSiteNotes());
 
   const [theme, setThemeState] = useState<ThemePreference>(() => getStoredTheme());
   const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark'>(() =>
@@ -167,29 +164,22 @@ function BookTabStateProvider({ children }: { children: ReactNode }) {
 
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [addModalDefaultCategory, setAddModalDefaultCategory] = useState('utilities');
-  const [authModalOpen, setAuthModalOpen] = useState(false);
-  const [authModalMode, setAuthModalMode] = useState<'login' | 'signup'>('login');
+  const [freshStartModalOpen, setFreshStartModalOpen] = useState(false);
 
-  // Reload per-profile saved shelf & notes whenever user switches profiles
-  useEffect(() => {
-    setSavedSlugs(loadSavedSlugs(activeProfileId));
-    setNotes(loadSiteNotes(activeProfileId));
-  }, [activeProfileId]);
-
-  // Live sync across tabs when custom sites (53 -> 54) or saved shelves change
+  // Live sync across tabs when custom sites or saved shelves change
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
       if (e.key === CUSTOM_SITES_KEY) {
         setCustomSites(loadCustomSites());
-      } else if (e.key === getSavedSlugsKey(activeProfileId)) {
-        setSavedSlugs(loadSavedSlugs(activeProfileId));
-      } else if (e.key === getNotesKey(activeProfileId)) {
-        setNotes(loadSiteNotes(activeProfileId));
+      } else if (e.key === SAVED_SLUGS_KEY) {
+        setSavedSlugs(loadSavedSlugs());
+      } else if (e.key === NOTES_KEY) {
+        setNotes(loadSiteNotes());
       }
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
-  }, [activeProfileId]);
+  }, []);
 
   useEffect(() => {
     setResolvedTheme(applyTheme(theme));
@@ -225,49 +215,34 @@ function BookTabStateProvider({ children }: { children: ReactNode }) {
     applyPalette(next);
   }, []);
 
-  const signUp = useCallback(
-    (input: { username: string; displayName?: string; passcode: string }) => {
-      const res = registerLocalProfile(input);
-      if (!res.profile || res.error) {
-        return { ok: false, error: res.error ?? 'Could not create profile.' };
-      }
-      setCurrentUser(res.profile);
-      setProfilesCount(loadProfiles().length);
-      setAuthModalOpen(false);
-      pushToast(`Welcome, ${res.profile.displayName}. Your private shelf is ready`, 'success');
-      return { ok: true };
-    },
-    [pushToast],
+  const allCategories = useMemo(
+    () => [...CATEGORIES, ...customCategories],
+    [customCategories],
   );
 
-  const logIn = useCallback(
-    (input: { username: string; passcode: string }) => {
-      const res = authenticateLocalProfile(input);
-      if (!res.profile || res.error) {
-        return { ok: false, error: res.error ?? 'Sign in failed.' };
-      }
-      setCurrentUser(res.profile);
-      setAuthModalOpen(false);
-      pushToast(`Signed in as ${res.profile.displayName}`, 'success');
-      return { ok: true };
-    },
-    [pushToast],
+  const validCategoryIds = useMemo(
+    () => new Set(allCategories.map((c) => c.id)),
+    [allCategories],
   );
 
-  const logOut = useCallback(() => {
-    persistActiveProfileId(null);
-    setCurrentUser(null);
-    pushToast('Returned to default guest shelf', 'info');
-  }, [pushToast]);
-
-  // Shared live directory: default curated sites + any added sites (53 -> 54 live on all pages)
+  // Shared live directory: default curated sites + any added sites + local overrides/notes
   const allSites = useMemo(() => {
     const merged = [...customSites, ...DEFAULT_SITES];
-    if (Object.keys(notes).length === 0) return merged;
-    return merged.map((site) =>
-      notes[site.slug] !== undefined ? { ...site, note: notes[site.slug] } : site,
-    );
-  }, [customSites, notes]);
+    const hasNotes = Object.keys(notes).length > 0;
+    const hasOverrides = Object.keys(siteOverrides).length > 0;
+    if (!hasNotes && !hasOverrides) return merged;
+    return merged.map((site) => {
+      const ov = siteOverrides[site.slug];
+      const nextNote = notes[site.slug];
+      if (!ov && nextNote === undefined) return site;
+      return {
+        ...site,
+        ...(ov?.category ? { category: ov.category } : {}),
+        ...(ov?.tags ? { tags: ov.tags } : {}),
+        ...(nextNote !== undefined ? { note: nextNote } : {}),
+      };
+    });
+  }, [customSites, notes, siteOverrides]);
 
   const savedSet = useMemo(() => new Set(savedSlugs), [savedSlugs]);
 
@@ -278,7 +253,7 @@ function BookTabStateProvider({ children }: { children: ReactNode }) {
       setSavedSlugs((prev) => {
         const exists = prev.includes(slug);
         const next = exists ? prev.filter((s) => s !== slug) : [slug, ...prev];
-        persistSavedSlugs(next, activeProfileId);
+        persistSavedSlugs(next);
         pushToast(
           exists ? 'Removed from My page' : 'Saved to My page',
           exists ? 'info' : 'success',
@@ -286,13 +261,158 @@ function BookTabStateProvider({ children }: { children: ReactNode }) {
         return next;
       });
     },
-    [activeProfileId, pushToast],
+    [pushToast],
+  );
+
+  const bulkToggleSave = useCallback(
+    (slugs: string[], save: boolean) => {
+      if (slugs.length === 0) return;
+      setSavedSlugs((prev) => {
+        const target = new Set(slugs);
+        const next = save
+          ? Array.from(new Set([...slugs, ...prev]))
+          : prev.filter((s) => !target.has(s));
+        persistSavedSlugs(next);
+        return next;
+      });
+      pushToast(
+        save
+          ? `Saved ${slugs.length} site${slugs.length === 1 ? '' : 's'} to My page`
+          : `Removed ${slugs.length} site${slugs.length === 1 ? '' : 's'} from My page`,
+        save ? 'success' : 'info',
+      );
+    },
+    [pushToast],
+  );
+
+  const addCustomCategory = useCallback(
+    (label: string) => {
+      const trimmed = label.trim().slice(0, 40);
+      if (!trimmed) {
+        return { ok: false, error: 'Enter a category name.' };
+      }
+      const id = slugify(trimmed);
+      if (!id) {
+        return { ok: false, error: 'Use letters or numbers for the category name.' };
+      }
+      if (allCategories.some((c) => c.id === id || c.label.toLowerCase() === trimmed.toLowerCase())) {
+        return { ok: false, error: 'That category already exists.' };
+      }
+      const created: Category = { id, label: trimmed, description: 'Custom category' };
+      const next = [...customCategories, created];
+      setCustomCategories(next);
+      persistCustomCategories(next);
+      pushToast(`Created category "${created.label}"`, 'success');
+      return { ok: true, category: created };
+    },
+    [allCategories, customCategories, pushToast],
+  );
+
+  const addCustomTag = useCallback(
+    (rawTag: string) => {
+      const clean = rawTag
+        .trim()
+        .toLowerCase()
+        .replace(/^#+/, '')
+        .replace(/[^a-z0-9-]/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 24);
+      if (!clean) {
+        return { ok: false, error: 'Enter a valid tag.' };
+      }
+      if (!customTags.includes(clean)) {
+        const next = [clean, ...customTags];
+        setCustomTags(next);
+        persistCustomTags(next);
+        pushToast(`Created tag #${clean}`, 'success');
+      }
+      return { ok: true, tag: clean };
+    },
+    [customTags, pushToast],
+  );
+
+  const bulkAssignCategory = useCallback(
+    (slugs: string[], categoryId: string) => {
+      if (slugs.length === 0 || !validCategoryIds.has(categoryId)) return;
+      const target = new Set(slugs);
+      setCustomSites((prev) => {
+        let changed = false;
+        const next = prev.map((s) => {
+          if (target.has(s.slug)) {
+            changed = true;
+            return { ...s, category: categoryId };
+          }
+          return s;
+        });
+        if (changed) persistCustomSites(next);
+        return changed ? next : prev;
+      });
+      setSiteOverrides((prev) => {
+        const next = { ...prev };
+        for (const slug of slugs) {
+          next[slug] = { ...next[slug], category: categoryId };
+        }
+        persistSiteOverrides(next);
+        return next;
+      });
+      pushToast(`Moved ${slugs.length} site${slugs.length === 1 ? '' : 's'}`, 'success');
+    },
+    [pushToast, validCategoryIds],
+  );
+
+  const bulkAddTags = useCallback(
+    (slugs: string[], tags: string[]) => {
+      const cleanTags = tags
+        .map((t) => t.trim().toLowerCase().replace(/^#+/, '').slice(0, 24))
+        .filter(Boolean);
+      if (slugs.length === 0 || cleanTags.length === 0) return;
+
+      const target = new Set(slugs);
+      const customSlugs = new Set(customSites.map((s) => s.slug));
+
+      setCustomSites((prev) => {
+        let changed = false;
+        const next = prev.map((s) => {
+          if (!target.has(s.slug)) return s;
+          changed = true;
+          return {
+            ...s,
+            tags: Array.from(new Set([...s.tags, ...cleanTags])).slice(0, 6),
+          };
+        });
+        if (changed) persistCustomSites(next);
+        return changed ? next : prev;
+      });
+
+      setSiteOverrides((prev) => {
+        const next = { ...prev };
+        for (const slug of slugs) {
+          if (customSlugs.has(slug)) continue;
+          const existingSite = DEFAULT_SITES.find((d) => d.slug === slug);
+          const baseTags = next[slug]?.tags ?? existingSite?.tags ?? [];
+          next[slug] = {
+            ...next[slug],
+            tags: Array.from(new Set([...baseTags, ...cleanTags])).slice(0, 6),
+          };
+        }
+        persistSiteOverrides(next);
+        return next;
+      });
+
+      pushToast(
+        `Tagged ${slugs.length} site${slugs.length === 1 ? '' : 's'} with ${cleanTags
+          .map((t) => `#${t}`)
+          .join(', ')}`,
+        'success',
+      );
+    },
+    [customSites, pushToast],
   );
 
   const addCustomSite = useCallback(
     (input: CustomSiteInput) => {
       const existingSlugs = new Set([...DEFAULT_SITES, ...customSites].map((s) => s.slug));
-      const { site, error } = createCustomSite(input, existingSlugs);
+      const { site, error } = createCustomSite(input, existingSlugs, validCategoryIds);
       if (!site || error) {
         return { ok: false, error: error ?? 'Could not add site.' };
       }
@@ -304,22 +424,25 @@ function BookTabStateProvider({ children }: { children: ReactNode }) {
       setSavedSlugs((prev) => {
         if (prev.includes(site.slug)) return prev;
         const next = [site.slug, ...prev];
-        persistSavedSlugs(next, activeProfileId);
+        persistSavedSlugs(next);
         return next;
       });
 
       if (site.note) {
         setNotes((prev) => {
           const next = { ...prev, [site.slug]: site.note! };
-          persistSiteNotes(next, activeProfileId);
+          persistSiteNotes(next);
           return next;
         });
       }
 
-      pushToast(`Added "${site.name}" — directory now has ${DEFAULT_SITES.length + nextCustom.length} sites`, 'success');
+      pushToast(
+        `Added "${site.name}" — directory now has ${DEFAULT_SITES.length + nextCustom.length} sites`,
+        'success',
+      );
       return { ok: true, site };
     },
-    [activeProfileId, customSites, pushToast],
+    [customSites, pushToast, validCategoryIds],
   );
 
   const bulkImportSites = useCallback(
@@ -345,6 +468,7 @@ function BookTabStateProvider({ children }: { children: ReactNode }) {
             priceModel: (raw.priceModel as PriceModel | undefined) ?? 'free',
           },
           existingSlugs,
+          validCategoryIds,
         );
         if (!site || error) {
           errors.push(`${raw.name || raw.url || 'Entry'}: ${error ?? 'Invalid entry'}`);
@@ -363,15 +487,28 @@ function BookTabStateProvider({ children }: { children: ReactNode }) {
         const newSlugs = newSites.map((s) => s.slug);
         setSavedSlugs((prev) => {
           const next = Array.from(new Set([...newSlugs, ...prev]));
-          persistSavedSlugs(next, activeProfileId);
+          persistSavedSlugs(next);
           return next;
         });
+
+        const newNotes = newSites.reduce<Record<string, string>>((acc, s) => {
+          if (s.note) acc[s.slug] = s.note;
+          return acc;
+        }, {});
+        if (Object.keys(newNotes).length > 0) {
+          setNotes((prev) => {
+            const next = { ...prev, ...newNotes };
+            persistSiteNotes(next);
+            return next;
+          });
+        }
+
         pushToast(`Imported ${newSites.length} site${newSites.length === 1 ? '' : 's'}`, 'success');
       }
 
       return { added: newSites.length, skipped, errors };
     },
-    [activeProfileId, customSites, pushToast],
+    [customSites, pushToast, validCategoryIds],
   );
 
   const removeCustomSite = useCallback(
@@ -383,12 +520,31 @@ function BookTabStateProvider({ children }: { children: ReactNode }) {
       });
       setSavedSlugs((prev) => {
         const next = prev.filter((s) => s !== slug);
-        persistSavedSlugs(next, activeProfileId);
+        persistSavedSlugs(next);
         return next;
       });
       pushToast('Custom site removed', 'info');
     },
-    [activeProfileId, pushToast],
+    [pushToast],
+  );
+
+  const bulkRemoveCustomSites = useCallback(
+    (slugs: string[]) => {
+      if (slugs.length === 0) return;
+      const target = new Set(slugs);
+      setCustomSites((prev) => {
+        const next = prev.filter((s) => !target.has(s.slug));
+        persistCustomSites(next);
+        return next;
+      });
+      setSavedSlugs((prev) => {
+        const next = prev.filter((s) => !target.has(s));
+        persistSavedSlugs(next);
+        return next;
+      });
+      pushToast(`Removed ${slugs.length} custom site${slugs.length === 1 ? '' : 's'}`, 'info');
+    },
+    [pushToast],
   );
 
   const updateSiteNote = useCallback(
@@ -401,15 +557,26 @@ function BookTabStateProvider({ children }: { children: ReactNode }) {
         } else {
           delete next[slug];
         }
-        persistSiteNotes(next, activeProfileId);
+        persistSiteNotes(next);
         return next;
       });
       pushToast('Note updated', 'success');
     },
-    [activeProfileId, pushToast],
+    [pushToast],
   );
 
-  // Private profile's My page ONLY includes sites saved in THAT profile (clean 0 start for new users)
+  const freshStart = useCallback(() => {
+    clearAllAddedData();
+    setCustomSites([]);
+    setSavedSlugs([]);
+    setNotes({});
+    setCustomCategories([]);
+    setCustomTags([]);
+    setSiteOverrides({});
+    setFreshStartModalOpen(false);
+    pushToast('Fresh start complete. All added sites and saved shelves cleared.', 'info');
+  }, [pushToast]);
+
   const savedSites = useMemo(() => {
     const bySlug = new Map(allSites.map((s) => [s.slug, s]));
     const list: Site[] = [];
@@ -429,13 +596,12 @@ function BookTabStateProvider({ children }: { children: ReactNode }) {
     setAddModalOpen(false);
   }, []);
 
-  const openAuthModal = useCallback((mode: 'login' | 'signup' = 'login') => {
-    setAuthModalMode(mode);
-    setAuthModalOpen(true);
+  const openFreshStartModal = useCallback(() => {
+    setFreshStartModalOpen(true);
   }, []);
 
-  const closeAuthModal = useCallback(() => {
-    setAuthModalOpen(false);
+  const closeFreshStartModal = useCallback(() => {
+    setFreshStartModalOpen(false);
   }, []);
 
   const value = useMemo(
@@ -443,30 +609,34 @@ function BookTabStateProvider({ children }: { children: ReactNode }) {
       allSites,
       defaultSites: DEFAULT_SITES,
       customSites,
+      allCategories,
+      customCategories,
+      customTags,
+      addCustomCategory,
+      addCustomTag,
+      bulkAssignCategory,
+      bulkAddTags,
       savedSlugs,
       savedSet,
       savedSites,
       isSaved,
       toggleSave,
+      bulkToggleSave,
       addCustomSite,
       bulkImportSites,
       removeCustomSite,
+      bulkRemoveCustomSites,
       updateSiteNote,
+      freshStart,
+      freshStartModalOpen,
+      openFreshStartModal,
+      closeFreshStartModal,
       theme,
       resolvedTheme,
       setTheme,
       toggleLightDark,
       palette,
       setPalette,
-      currentUser,
-      profilesCount,
-      signUp,
-      logIn,
-      logOut,
-      authModalOpen,
-      authModalMode,
-      openAuthModal,
-      closeAuthModal,
       pushToast,
       addModalOpen,
       addModalDefaultCategory,
@@ -476,30 +646,34 @@ function BookTabStateProvider({ children }: { children: ReactNode }) {
     [
       allSites,
       customSites,
+      allCategories,
+      customCategories,
+      customTags,
+      addCustomCategory,
+      addCustomTag,
+      bulkAssignCategory,
+      bulkAddTags,
       savedSlugs,
       savedSet,
       savedSites,
       isSaved,
       toggleSave,
+      bulkToggleSave,
       addCustomSite,
       bulkImportSites,
       removeCustomSite,
+      bulkRemoveCustomSites,
       updateSiteNote,
+      freshStart,
+      freshStartModalOpen,
+      openFreshStartModal,
+      closeFreshStartModal,
       theme,
       resolvedTheme,
       setTheme,
       toggleLightDark,
       palette,
       setPalette,
-      currentUser,
-      profilesCount,
-      signUp,
-      logIn,
-      logOut,
-      authModalOpen,
-      authModalMode,
-      openAuthModal,
-      closeAuthModal,
       pushToast,
       addModalOpen,
       addModalDefaultCategory,
@@ -528,6 +702,7 @@ export function useBookTab(): BookTabContextValue {
   return ctx;
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useBookTabToasts(): ToastContextValue {
   const ctx = useContext(ToastContext);
   if (!ctx) {

@@ -38,12 +38,14 @@ export interface CustomSiteInput {
   screenshot?: string;
 }
 
-export interface UserProfile {
-  id: string;
-  username: string;
-  displayName: string;
-  passcodeHash: string;
-  createdAt: string;
+export interface DuplicateGroup {
+  normalizedUrl: string;
+  sites: Site[];
+}
+
+export interface SiteOverride {
+  category?: string;
+  tags?: string[];
 }
 
 export type SortOption = 'az' | 'newest' | 'shuffle';

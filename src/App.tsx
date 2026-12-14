@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { BrowserRouter, HashRouter, Route, Routes, useLocation } from 'react-router-dom';
-import { AuthModal } from './components/auth/AuthModal';
+import { FreshStartModal } from './components/ui/FreshStartModal';
 import { Footer } from './components/layout/Footer';
 import { Header } from './components/layout/Header';
 import { AddSiteModal } from './components/sites/AddSiteModal';
@@ -48,7 +48,7 @@ export function App() {
           </main>
           <Footer />
           <AddSiteModal />
-          <AuthModal />
+          <FreshStartModal />
           <ToastContainer />
         </div>
       </Router>

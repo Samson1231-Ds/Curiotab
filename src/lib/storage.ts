@@ -1,25 +1,17 @@
-import type { CustomSiteInput, PriceModel, Site, UserProfile } from '../types/site';
+import type { Category, CustomSiteInput, PriceModel, Site, SiteOverride } from '../types/site';
 import { CATEGORIES } from './sites';
 import { isValidHttpsUrl, normalizeHttpsUrl, slugify } from './url';
 
-const SAVED_SLUGS_KEY = 'booktab_saved_slugs';
+export const SAVED_SLUGS_KEY = 'booktab_saved_slugs';
 export const CUSTOM_SITES_KEY = 'booktab_custom_sites';
-const NOTES_KEY = 'booktab_site_notes';
+export const NOTES_KEY = 'booktab_site_notes';
+export const CUSTOM_CATEGORIES_KEY = 'curiotab_custom_categories';
+export const CUSTOM_TAGS_KEY = 'curiotab_custom_tags';
+export const SITE_OVERRIDES_KEY = 'curiotab_site_overrides';
 
-const PROFILES_KEY = 'curiotab_profiles';
-const ACTIVE_PROFILE_KEY = 'curiotab_active_profile';
-
-export function getSavedSlugsKey(profileId: string | null): string {
-  return profileId ? `curiotab_saved_${profileId}` : SAVED_SLUGS_KEY;
-}
-
-export function getNotesKey(profileId: string | null): string {
-  return profileId ? `curiotab_notes_${profileId}` : NOTES_KEY;
-}
-
-export function loadSavedSlugs(profileId: string | null = null): string[] {
+export function loadSavedSlugs(): string[] {
   try {
-    const raw = localStorage.getItem(getSavedSlugsKey(profileId));
+    const raw = localStorage.getItem(SAVED_SLUGS_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed.filter((x) => typeof x === 'string') : [];
@@ -28,20 +20,17 @@ export function loadSavedSlugs(profileId: string | null = null): string[] {
   }
 }
 
-export function persistSavedSlugs(slugs: string[], profileId: string | null = null): void {
+export function persistSavedSlugs(slugs: string[]): void {
   try {
-    localStorage.setItem(
-      getSavedSlugsKey(profileId),
-      JSON.stringify(Array.from(new Set(slugs))),
-    );
+    localStorage.setItem(SAVED_SLUGS_KEY, JSON.stringify(Array.from(new Set(slugs))));
   } catch {
     // Ignore storage quota errors
   }
 }
 
-export function loadSiteNotes(profileId: string | null = null): Record<string, string> {
+export function loadSiteNotes(): Record<string, string> {
   try {
-    const raw = localStorage.getItem(getNotesKey(profileId));
+    const raw = localStorage.getItem(NOTES_KEY);
     if (!raw) return {};
     const parsed = JSON.parse(raw);
     return parsed && typeof parsed === 'object' ? parsed : {};
@@ -50,12 +39,9 @@ export function loadSiteNotes(profileId: string | null = null): Record<string, s
   }
 }
 
-export function persistSiteNotes(
-  notes: Record<string, string>,
-  profileId: string | null = null,
-): void {
+export function persistSiteNotes(notes: Record<string, string>): void {
   try {
-    localStorage.setItem(getNotesKey(profileId), JSON.stringify(notes));
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
   } catch {
     // Ignore storage quota errors
   }
@@ -84,114 +70,78 @@ export function persistCustomSites(sites: Site[]): void {
   }
 }
 
-function hashPasscode(raw: string): string {
-  let h1 = 0x811c9dc5;
-  let h2 = 0x9e3779b9;
-  for (let i = 0; i < raw.length; i += 1) {
-    const code = raw.charCodeAt(i);
-    h1 ^= code;
-    h1 = Math.imul(h1, 0x01000193);
-    h2 ^= code + i;
-    h2 = Math.imul(h2, 0x85ebca6b);
-  }
-  return `${(h1 >>> 0).toString(16)}-${(h2 >>> 0).toString(16)}`;
-}
-
-export function loadProfiles(): UserProfile[] {
+export function loadCustomCategories(): Category[] {
   try {
-    const raw = localStorage.getItem(PROFILES_KEY);
+    const raw = localStorage.getItem(CUSTOM_CATEGORIES_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed)
-      ? parsed.filter(
-          (p): p is UserProfile =>
-            Boolean(p && typeof p.id === 'string' && typeof p.username === 'string'),
-        )
-      : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (item): item is Category =>
+        Boolean(item && typeof item.id === 'string' && typeof item.label === 'string'),
+    );
   } catch {
     return [];
   }
 }
 
-function persistProfiles(profiles: UserProfile[]): void {
+export function persistCustomCategories(categories: Category[]): void {
   try {
-    localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles));
+    localStorage.setItem(CUSTOM_CATEGORIES_KEY, JSON.stringify(categories));
   } catch {
     // Ignore storage quota errors
   }
 }
 
-export function getActiveProfileId(): string | null {
+export function loadCustomTags(): string[] {
   try {
-    const val = localStorage.getItem(ACTIVE_PROFILE_KEY);
-    return val || null;
+    const raw = localStorage.getItem(CUSTOM_TAGS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((x) => typeof x === 'string') : [];
   } catch {
-    return null;
+    return [];
   }
 }
 
-export function persistActiveProfileId(profileId: string | null): void {
+export function persistCustomTags(tags: string[]): void {
   try {
-    if (profileId) {
-      localStorage.setItem(ACTIVE_PROFILE_KEY, profileId);
-    } else {
-      localStorage.removeItem(ACTIVE_PROFILE_KEY);
-    }
+    localStorage.setItem(CUSTOM_TAGS_KEY, JSON.stringify(Array.from(new Set(tags))));
   } catch {
     // Ignore storage quota errors
   }
 }
 
-export function registerLocalProfile(input: {
-  username: string;
-  displayName?: string;
-  passcode: string;
-}): { profile?: UserProfile; error?: string } {
-  const username = input.username.trim().toLowerCase().replace(/[^a-z0-9_.-]/g, '');
-  if (username.length < 2 || username.length > 32) {
-    return { error: 'Username must be 2 to 32 letters, numbers, dots, or underscores.' };
+export function loadSiteOverrides(): Record<string, SiteOverride> {
+  try {
+    const raw = localStorage.getItem(SITE_OVERRIDES_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
   }
-  if (input.passcode.length < 4) {
-    return { error: 'Passcode must be at least 4 characters.' };
-  }
-
-  const profiles = loadProfiles();
-  if (profiles.some((p) => p.username === username)) {
-    return { error: 'That username already exists. Try logging in instead.' };
-  }
-
-  const profile: UserProfile = {
-    id: `u-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
-    username,
-    displayName: (input.displayName ?? '').trim().slice(0, 40) || username,
-    passcodeHash: hashPasscode(input.passcode),
-    createdAt: new Date().toISOString().slice(0, 10),
-  };
-
-  persistProfiles([profile, ...profiles]);
-  // Ensure brand-new profile starts with a completely clean empty shelf
-  persistSavedSlugs([], profile.id);
-  persistSiteNotes({}, profile.id);
-  persistActiveProfileId(profile.id);
-
-  return { profile };
 }
 
-export function authenticateLocalProfile(input: {
-  username: string;
-  passcode: string;
-}): { profile?: UserProfile; error?: string } {
-  const username = input.username.trim().toLowerCase();
-  const profiles = loadProfiles();
-  const found = profiles.find((p) => p.username === username);
-  if (!found) {
-    return { error: 'No profile found with that username.' };
+export function persistSiteOverrides(overrides: Record<string, SiteOverride>): void {
+  try {
+    localStorage.setItem(SITE_OVERRIDES_KEY, JSON.stringify(overrides));
+  } catch {
+    // Ignore storage quota errors
   }
-  if (found.passcodeHash !== hashPasscode(input.passcode)) {
-    return { error: 'Incorrect passcode. Please try again.' };
+}
+
+export function clearAllAddedData(): void {
+  try {
+    localStorage.removeItem(CUSTOM_SITES_KEY);
+    localStorage.removeItem(SAVED_SLUGS_KEY);
+    localStorage.removeItem(NOTES_KEY);
+    localStorage.removeItem(CUSTOM_CATEGORIES_KEY);
+    localStorage.removeItem(CUSTOM_TAGS_KEY);
+    localStorage.removeItem(SITE_OVERRIDES_KEY);
+  } catch {
+    // Ignore storage quota errors
   }
-  persistActiveProfileId(found.id);
-  return { profile: found };
 }
 
 const VALID_CATEGORIES = new Set(CATEGORIES.map((c) => c.id));
@@ -206,6 +156,7 @@ const VALID_PRICE_MODELS = new Set<PriceModel>([
 export function createCustomSite(
   input: CustomSiteInput,
   existingSlugs: Set<string>,
+  validCategoryIds?: Set<string>,
 ): { site?: Site; error?: string } {
   const name = input.name.trim();
   if (!name) {
@@ -228,8 +179,9 @@ export function createCustomSite(
     counter += 1;
   }
 
+  const allowedCats = validCategoryIds ?? VALID_CATEGORIES;
   const category =
-    input.category && VALID_CATEGORIES.has(input.category) ? input.category : 'utilities';
+    input.category && allowedCats.has(input.category) ? input.category : 'utilities';
   const priceModel: PriceModel =
     input.priceModel && VALID_PRICE_MODELS.has(input.priceModel) ? input.priceModel : 'free';
 
@@ -277,6 +229,7 @@ export function exportSitesAsDefaultJson(sites: Site[]): string {
     collections: s.collections ?? [],
     ...(s.screenshot ? { screenshot: s.screenshot } : {}),
     addedAt: s.addedAt,
+    ...(s.note ? { note: s.note } : {}),
   }));
 
   return JSON.stringify(

@@ -2,8 +2,11 @@ import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_SITES,
   filterAndSortSites,
+  getDomainCounts,
+  getDuplicateSlugs,
   getPopularTags,
   getRelatedSites,
+  getUntaggedCount,
   resolveCategoryId,
 } from '../../src/lib/sites';
 
@@ -69,5 +72,38 @@ describe('sites directory logic', () => {
     const related = getRelatedSites(target, DEFAULT_SITES, 3);
     expect(related.length).toBe(3);
     expect(related.every((r) => r.slug !== target.slug)).toBe(true);
+  });
+
+  it('indexes domains, untagged items, and duplicate URLs', () => {
+    const sample = [
+      {
+        ...DEFAULT_SITES[0],
+        slug: 'a-1',
+        name: 'Alpha',
+        url: 'https://www.example.com/',
+        tags: [],
+      },
+      {
+        ...DEFAULT_SITES[0],
+        slug: 'a-2',
+        name: 'Alpha Copy',
+        url: 'https://example.com',
+        tags: ['tool'],
+      },
+    ];
+
+    const domains = getDomainCounts(sample, 5);
+    expect(domains.length).toBeGreaterThan(0);
+    expect(getUntaggedCount(sample)).toBe(1);
+
+    const dupSlugs = getDuplicateSlugs(sample);
+    expect(dupSlugs.has('a-1')).toBe(true);
+    expect(dupSlugs.has('a-2')).toBe(true);
+
+    const onlyUntagged = filterAndSortSites({ sites: sample, untaggedOnly: true });
+    expect(onlyUntagged.map((s) => s.slug)).toEqual(['a-1']);
+
+    const onlyDups = filterAndSortSites({ sites: sample, duplicatesOnly: true });
+    expect(onlyDups).toHaveLength(2);
   });
 });

@@ -1,6 +1,13 @@
 import categoriesJson from '../../data/categories.json';
 import defaultSitesJson from '../../data/default-sites.json';
-import type { Category, Collection, PriceModel, Site, SortOption } from '../types/site';
+import type {
+  Category,
+  Collection,
+  DuplicateGroup,
+  PriceModel,
+  Site,
+  SortOption,
+} from '../types/site';
 import { extractDomain } from './url';
 
 export const CATEGORIES: Category[] = categoriesJson.categories;
@@ -118,10 +125,77 @@ export interface FilterSitesParams {
   collection?: string;
   priceModel?: string;
   tag?: string;
+  domain?: string;
+  untaggedOnly?: boolean;
+  duplicatesOnly?: boolean;
   savedOnly?: boolean;
   savedSet?: Set<string>;
   sort?: SortOption;
   shuffleSeed?: number;
+}
+
+export function normalizeUrlForDuplicate(url: string): string {
+  return url
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, '')
+    .replace(/^www\./, '')
+    .replace(/\/+$/, '');
+}
+
+export function getDuplicateGroups(sites: Site[]): DuplicateGroup[] {
+  const byUrl = new Map<string, Site[]>();
+  for (const site of sites) {
+    const key = normalizeUrlForDuplicate(site.url);
+    if (!key) continue;
+    const list = byUrl.get(key);
+    if (list) {
+      list.push(site);
+    } else {
+      byUrl.set(key, [site]);
+    }
+  }
+  const groups: DuplicateGroup[] = [];
+  for (const [normalizedUrl, list] of byUrl.entries()) {
+    if (list.length > 1) {
+      groups.push({ normalizedUrl, sites: list });
+    }
+  }
+  return groups;
+}
+
+export function getDuplicateSlugs(sites: Site[]): Set<string> {
+  const slugs = new Set<string>();
+  for (const group of getDuplicateGroups(sites)) {
+    for (const s of group.sites) {
+      slugs.add(s.slug);
+    }
+  }
+  return slugs;
+}
+
+export function getDomainCounts(
+  sites: Site[],
+  limit = 16,
+): Array<{ domain: string; count: number }> {
+  const counts = new Map<string, number>();
+  for (const site of sites) {
+    const domain = getSiteDomain(site);
+    if (!domain) continue;
+    counts.set(domain, (counts.get(domain) ?? 0) + 1);
+  }
+  return Array.from(counts.entries())
+    .map(([domain, count]) => ({ domain, count }))
+    .sort((a, b) => b.count - a.count || a.domain.localeCompare(b.domain))
+    .slice(0, limit);
+}
+
+export function getUntaggedCount(sites: Site[]): number {
+  let count = 0;
+  for (const site of sites) {
+    if (site.tags.length === 0) count += 1;
+  }
+  return count;
 }
 
 export function filterAndSortSites({
@@ -131,6 +205,9 @@ export function filterAndSortSites({
   collection = '',
   priceModel = '',
   tag = '',
+  domain = '',
+  untaggedOnly = false,
+  duplicatesOnly = false,
   savedOnly = false,
   savedSet,
   sort = 'az',
@@ -138,9 +215,17 @@ export function filterAndSortSites({
 }: FilterSitesParams): Site[] {
   const normalizedQuery = query.trim().toLowerCase();
   const normalizedTag = tag.trim().toLowerCase();
+  const normalizedDomain = domain.trim().toLowerCase();
+  const duplicateSlugs = duplicatesOnly ? getDuplicateSlugs(sites) : null;
 
   const filtered = sites.filter((site) => {
     if (savedOnly && savedSet && !savedSet.has(site.slug)) {
+      return false;
+    }
+    if (untaggedOnly && site.tags.length > 0) {
+      return false;
+    }
+    if (duplicateSlugs && !duplicateSlugs.has(site.slug)) {
       return false;
     }
     if (category && site.category !== category) {
@@ -153,6 +238,9 @@ export function filterAndSortSites({
       return false;
     }
     if (normalizedTag && !site.tags.some((t) => t.toLowerCase() === normalizedTag)) {
+      return false;
+    }
+    if (normalizedDomain && getSiteDomain(site) !== normalizedDomain) {
       return false;
     }
     if (!normalizedQuery) {

@@ -1,5 +1,5 @@
 import { memo, useState } from 'react';
-import { ArrowUpRight, Bookmark, BookmarkCheck, Trash2 } from 'lucide-react';
+import { ArrowUpRight, Bookmark, BookmarkCheck, Check, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getCategoryById, getCategorySwatch, getSiteDomain, PRICE_LABELS } from '../../lib/sites';
 import { getFaviconUrl } from '../../lib/url';
@@ -13,6 +13,9 @@ interface SiteCardProps {
   onToggleSave: (slug: string) => void;
   onRemoveCustom?: (slug: string) => void;
   showRemoveCustom?: boolean;
+  selectable?: boolean;
+  selected?: boolean;
+  onToggleSelect?: (slug: string) => void;
 }
 
 const FaviconThumb = memo(function FaviconThumb({ site }: { site: Site }) {
@@ -48,15 +51,40 @@ export const SiteCard = memo(function SiteCard({
   onToggleSave,
   onRemoveCustom,
   showRemoveCustom = false,
+  selectable = false,
+  selected = false,
+  onToggleSelect,
 }: SiteCardProps) {
   const category = getCategoryById(site.category);
   const swatch = getCategorySwatch(site.category);
   const domain = getSiteDomain(site);
 
+  const selectControl =
+    selectable && onToggleSelect ? (
+      <button
+        type="button"
+        onClick={() => onToggleSelect(site.slug)}
+        aria-pressed={selected}
+        aria-label={selected ? `Deselect ${site.name}` : `Select ${site.name}`}
+        className={`bt-btn w-7 h-7 rounded-[6px] border shrink-0 inline-flex items-center justify-center cursor-pointer ${
+          selected
+            ? 'bg-[var(--bt-accent)] border-[var(--bt-border-strong)] text-[var(--bt-on-accent)]'
+            : 'bg-[var(--bt-surface-2)] border-[var(--bt-border)] text-transparent hover:border-[var(--bt-border-strong)]'
+        }`}
+      >
+        <Check className="w-3.5 h-3.5" strokeWidth={2.5} aria-hidden="true" />
+      </button>
+    ) : null;
+
   if (viewMode === 'list') {
     return (
-      <article className="bt-card rounded-[10px] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <article
+        className={`bt-card rounded-[10px] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+          selected ? 'ring-2 ring-[var(--bt-accent)]' : ''
+        }`}
+      >
         <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+          {selectControl}
           <FaviconThumb site={site} />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
@@ -142,12 +170,17 @@ export const SiteCard = memo(function SiteCard({
 
   if (viewMode === 'grid') {
     return (
-      <article className="bt-card rounded-[10px] overflow-hidden flex flex-col justify-between">
+      <article
+        className={`bt-card rounded-[10px] overflow-hidden flex flex-col justify-between ${
+          selected ? 'ring-2 ring-[var(--bt-accent)]' : ''
+        }`}
+      >
         <div className="h-1 w-full" style={{ backgroundColor: swatch }} aria-hidden="true" />
         <div className="p-4 flex-1 flex flex-col justify-between gap-3">
           <div className="space-y-2.5">
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-2.5 min-w-0">
+                {selectControl}
                 <FaviconThumb site={site} />
                 <div className="min-w-0">
                   <h2 className="font-display text-[15px] font-semibold text-[var(--bt-text)] leading-snug truncate">
@@ -237,7 +270,11 @@ export const SiteCard = memo(function SiteCard({
 
   // Default: Gallery view (Tabworthy-inspired browser tab card)
   return (
-    <article className="bt-card rounded-[12px] p-4 flex flex-col justify-between gap-4">
+    <article
+      className={`bt-card rounded-[12px] p-4 flex flex-col justify-between gap-4 ${
+        selected ? 'ring-2 ring-[var(--bt-accent)]' : ''
+      }`}
+    >
       <div className="space-y-4">
         <Link
           to={`/site/${site.slug}`}
@@ -249,6 +286,7 @@ export const SiteCard = memo(function SiteCard({
         <div className="px-1">
           <div className="flex items-start justify-between gap-2.5">
             <div className="flex items-center gap-2.5 min-w-0">
+              {selectControl}
               <FaviconThumb site={site} />
               <h2 className="font-display text-[15px] font-semibold text-[var(--bt-text)] leading-snug truncate">
                 <Link

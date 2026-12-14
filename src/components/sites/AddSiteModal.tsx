@@ -1,13 +1,17 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Check, FileJson, Plus, Upload, X } from 'lucide-react';
 import { useBookTab } from '../../context/BookTabContext';
+import { parseImportDocument } from '../../lib/importExport';
 import { compressBlobToThumbnail, saveSitePreview } from '../../lib/previewStore';
 import { CATEGORIES, getPopularTags } from '../../lib/sites';
 import type { CustomSiteInput, PriceModel } from '../../types/site';
+import { ImportFormatTooltip } from '../ui/ImportFormatTooltip';
 
 export function AddSiteModal() {
   const {
     allSites,
+    allCategories,
+    customTags,
     addModalOpen,
     addModalDefaultCategory,
     closeAddModal,
@@ -27,6 +31,7 @@ export function AddSiteModal() {
   const [screenshot, setScreenshot] = useState('');
   const [localPreviewDataUrl, setLocalPreviewDataUrl] = useState<string | null>(null);
   const previewFileRef = useRef<HTMLInputElement>(null);
+  const bulkFileRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState('');
 
   const [bulkText, setBulkText] = useState('');
@@ -34,8 +39,8 @@ export function AddSiteModal() {
 
   const availableTags = useMemo(() => {
     const popular = getPopularTags(allSites, 30).map((t) => t.tag);
-    return Array.from(new Set([...selectedTags, ...popular]));
-  }, [allSites, selectedTags]);
+    return Array.from(new Set([...selectedTags, ...customTags, ...popular]));
+  }, [allSites, customTags, selectedTags]);
 
   useEffect(() => {
     if (addModalOpen) {
@@ -102,6 +107,35 @@ export function AddSiteModal() {
       setLocalPreviewDataUrl(compressed);
     } catch {
       setError('Could not compress that preview image.');
+    } finally {
+      e.target.value = '';
+    }
+  };
+
+  const handleBulkFileUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError('');
+    setBulkReport('');
+    try {
+      const text = await file.text();
+      const parsed = parseImportDocument(text, file.name);
+      if (parsed.error) {
+        setError(parsed.error);
+        return;
+      }
+      const res = bulkImportSites(parsed.inputs);
+      if (res.added > 0 && res.errors.length === 0) {
+        closeAddModal();
+        return;
+      }
+      setBulkReport(
+        `Added ${res.added}, skipped ${res.skipped} duplicate(s)${
+          res.errors.length > 0 ? `. Errors: ${res.errors.slice(0, 3).join('; ')}` : ''
+        }`,
+      );
+    } catch {
+      setError('Could not read the uploaded file.');
     } finally {
       e.target.value = '';
     }
@@ -220,7 +254,7 @@ export function AddSiteModal() {
               Add sites manually
             </h2>
             <p className="text-xs text-[var(--bt-text-muted)] mt-0.5">
-              Updates the live directory count across guest mode and private profiles
+              Updates the live local directory and saves to your shelf
             </p>
           </div>
           <button
@@ -262,7 +296,7 @@ export function AddSiteModal() {
             }`}
           >
             <FileJson className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-            Bulk paste / JSON
+            Bulk / CSV / JSON
           </button>
         </div>
 
@@ -336,7 +370,7 @@ export function AddSiteModal() {
                   onChange={(e) => setCategory(e.target.value)}
                   className="w-full h-10 px-3 rounded-[8px] bg-[var(--bt-surface-2)] border border-[var(--bt-border)] text-sm text-[var(--bt-text)]"
                 >
-                  {CATEGORIES.map((c) => (
+                  {(allCategories.length > 0 ? allCategories : CATEGORIES).map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.label}
                     </option>
@@ -521,6 +555,36 @@ export function AddSiteModal() {
           </form>
         ) : (
           <form onSubmit={handleBulkSubmit} className="space-y-4">
+            <div className="rounded-[10px] p-4 bg-[var(--bt-surface-2)] border border-[var(--bt-border)] flex flex-wrap items-center justify-between gap-3">
+              <div className="space-y-0.5">
+                <div className="text-xs font-semibold text-[var(--bt-text)]">
+                  Auto-import from CSV or JSON document
+                </div>
+                <div className="text-[11px] text-[var(--bt-text-muted)]">
+                  Upload a file and sites are validated and added automatically.
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  ref={bulkFileRef}
+                  type="file"
+                  accept=".csv,.json,text/csv,application/json"
+                  onChange={handleBulkFileUpload}
+                  className="hidden"
+                  aria-label="Upload CSV or JSON file"
+                />
+                <button
+                  type="button"
+                  onClick={() => bulkFileRef.current?.click()}
+                  className="bt-btn h-9 px-3 rounded-[8px] bg-[var(--bt-surface)] border border-[var(--bt-border-strong)] text-xs font-medium text-[var(--bt-text)] inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Upload className="w-3.5 h-3.5 text-[var(--bt-accent)]" strokeWidth={1.75} aria-hidden="true" />
+                  <span>Upload CSV / JSON</span>
+                </button>
+                <ImportFormatTooltip align="right" />
+              </div>
+            </div>
+
             <div>
               <label
                 htmlFor="bulk-category"
@@ -534,7 +598,7 @@ export function AddSiteModal() {
                 onChange={(e) => setCategory(e.target.value)}
                 className="w-full h-10 px-3 rounded-[8px] bg-[var(--bt-surface-2)] border border-[var(--bt-border)] text-sm text-[var(--bt-text)]"
               >
-                {CATEGORIES.map((c) => (
+                {(allCategories.length > 0 ? allCategories : CATEGORIES).map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.label}
                   </option>

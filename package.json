@@ -1,12 +1,14 @@
 {
-  "name": "booktab",
+  "name": "curiotab",
   "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "npm run validate:sites && tsc -b && vite build",
-    "build:standalone": "npm run build && node scripts/build-standalone.mjs",
+    "tauri": "tauri",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build",
     "capture:previews": "node scripts/capture-previews.mjs",
     "preview": "vite preview",
     "validate:sites": "node --experimental-strip-types scripts/validate-sites.ts",
@@ -24,6 +26,7 @@
   "devDependencies": {
     "@eslint/js": "^9.24.0",
     "@tailwindcss/vite": "^4.1.0",
+    "@tauri-apps/cli": "^2.13.1",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.3.0",
     "@types/react": "^19.1.0",
