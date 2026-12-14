@@ -61,63 +61,38 @@
   box-shadow: var(--bt-shadow-raised);
 }
 
-/* Minimal translucent frosted glass icon container with localized warm ambient glow */
+/* Crisp icon badge without glow or blur halos */
 .glass-icon-wrap {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  isolation: isolate;
-}
-
-.glass-icon-wrap::before {
-  content: '';
-  position: absolute;
-  inset: -6px;
-  border-radius: inherit;
-  background: radial-gradient(circle at 30% 30%, var(--bt-glow-1), var(--bt-glow-2) 55%, transparent 75%);
-  filter: blur(8px);
-  z-index: -1;
-  opacity: 0.9;
-  transition: opacity 220ms var(--bt-ease), transform 220ms var(--bt-ease);
 }
 
 .glass-icon-badge {
-  background: var(--bt-glass-bg);
-  backdrop-filter: blur(12px) saturate(150%);
-  -webkit-backdrop-filter: blur(12px) saturate(150%);
-  border: 1px solid var(--bt-glass-border);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.38),
-    0 4px 14px var(--bt-shadow-color);
+  background: var(--bt-surface);
+  border: 1px solid var(--bt-border);
+  box-shadow: var(--bt-shadow-sm);
   transition:
-    transform 200ms var(--bt-spring),
-    border-color 180ms var(--bt-ease),
-    box-shadow 180ms var(--bt-ease);
+    transform 160ms var(--bt-ease),
+    border-color 160ms var(--bt-ease);
 }
 
 .glass-icon-wrap:hover .glass-icon-badge {
-  transform: translateY(-2px) scale(1.03);
+  transform: translateY(-1px);
   border-color: var(--bt-border-strong);
-}
-
-.glass-icon-wrap:hover::before {
-  opacity: 1;
-  transform: scale(1.1);
 }
 
 .glass-icon-wrap:active .glass-icon-badge {
   transform: scale(0.96);
 }
 
-/* Subtle index-card paper grid inside preview stages */
+/* Subtle index-card paper grid inside preview stages (no glow) */
 .stage-paper {
   position: relative;
   background-color: var(--bt-surface-2);
-  background-image:
-    radial-gradient(circle at 50% 48%, var(--bt-glow-1) 0%, transparent 58%),
-    radial-gradient(var(--bt-border) 1px, transparent 1px);
-  background-size: 100% 100%, 16px 16px;
+  background-image: radial-gradient(var(--bt-border) 1px, transparent 1px);
+  background-size: 16px 16px;
 }
 
 /* Tactile index-card hover & click animations (GPU-composited) */

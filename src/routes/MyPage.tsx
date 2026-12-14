@@ -92,7 +92,7 @@ export function MyPage() {
   };
 
   return (
-    <div className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10 py-8 pb-16 space-y-8">
+    <div className="w-full px-3 sm:px-5 py-6 pb-14 space-y-6">
       <section className="paper-panel rounded-[12px] p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[var(--bt-text-subtle)]">

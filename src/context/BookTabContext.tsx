@@ -17,6 +17,7 @@ import {
   loadCustomSites,
   loadCustomTags,
   loadDefaultsCleared,
+  loadHiddenSlugs,
   loadSavedSlugs,
   loadSiteNotes,
   loadSiteOverrides,
@@ -24,11 +25,13 @@ import {
   persistCustomCategories,
   persistCustomSites,
   persistCustomTags,
+  persistHiddenSlugs,
   persistSavedSlugs,
   persistSiteNotes,
   persistSiteOverrides,
   SAVED_SLUGS_KEY,
 } from '../lib/storage';
+import { deleteSitePreview } from '../lib/previewStore';
 import { slugify } from '../lib/url';
 import {
   applyPalette,
@@ -84,6 +87,7 @@ interface BookTabContextValue {
     inputs: CustomSiteInput[],
   ) => { added: number; skipped: number; errors: string[] };
   removeCustomSite: (slug: string) => void;
+  deleteSite: (slug: string) => void;
   bulkRemoveCustomSites: (slugs: string[]) => void;
   updateSiteNote: (slug: string, note: string) => void;
   freshStart: () => void;
@@ -159,6 +163,7 @@ function BookTabStateProvider({ children }: { children: ReactNode }) {
 
   const [savedSlugs, setSavedSlugs] = useState<string[]>(() => loadSavedSlugs());
   const [customSites, setCustomSites] = useState<Site[]>(() => loadCustomSites());
+  const [hiddenSlugs, setHiddenSlugs] = useState<string[]>(() => loadHiddenSlugs());
   const [defaultsCleared, setDefaultsCleared] = useState<boolean>(() => loadDefaultsCleared());
   const [customCategories, setCustomCategories] = useState<Category[]>(() => loadCustomCategories());
   const [customTags, setCustomTags] = useState<string[]>(() => loadCustomTags());
@@ -346,9 +351,10 @@ function BookTabStateProvider({ children }: { children: ReactNode }) {
     [defaultsCleared],
   );
 
-  // Shared live directory: default curated sites (unless cleared) + any added sites + local overrides/notes
+  // Shared live directory: default curated sites (unless cleared) + any added sites (excluding deleted)
   const allSites = useMemo(() => {
-    const merged = [...customSites, ...activeDefaults];
+    const hiddenSet = new Set(hiddenSlugs);
+    const merged = [...customSites, ...activeDefaults].filter((s) => !hiddenSet.has(s.slug));
     const hasNotes = Object.keys(notes).length > 0;
     const hasOverrides = Object.keys(siteOverrides).length > 0;
     if (!hasNotes && !hasOverrides) return merged;
@@ -363,7 +369,7 @@ function BookTabStateProvider({ children }: { children: ReactNode }) {
         ...(nextNote !== undefined ? { note: nextNote } : {}),
       };
     });
-  }, [activeDefaults, customSites, notes, siteOverrides]);
+  }, [activeDefaults, customSites, hiddenSlugs, notes, siteOverrides]);
 
   const savedSet = useMemo(() => new Set(savedSlugs), [savedSlugs]);
 
@@ -672,10 +678,54 @@ function BookTabStateProvider({ children }: { children: ReactNode }) {
     [pushToast],
   );
 
+  const deleteSite = useCallback(
+    (slug: string) => {
+      const isCustom = customSites.some((s) => s.slug === slug);
+      if (isCustom) {
+        setCustomSites((prev) => {
+          const next = prev.filter((s) => s.slug !== slug);
+          persistCustomSites(next);
+          return next;
+        });
+      } else {
+        setHiddenSlugs((prev) => {
+          if (prev.includes(slug)) return prev;
+          const next = [...prev, slug];
+          persistHiddenSlugs(next);
+          return next;
+        });
+      }
+      setSavedSlugs((prev) => {
+        if (!prev.includes(slug)) return prev;
+        const next = prev.filter((s) => s !== slug);
+        persistSavedSlugs(next);
+        return next;
+      });
+      setNotes((prev) => {
+        if (prev[slug] === undefined) return prev;
+        const next = { ...prev };
+        delete next[slug];
+        persistSiteNotes(next);
+        return next;
+      });
+      setSiteOverrides((prev) => {
+        if (prev[slug] === undefined) return prev;
+        const next = { ...prev };
+        delete next[slug];
+        persistSiteOverrides(next);
+        return next;
+      });
+      void deleteSitePreview(slug);
+      pushToast('Site deleted completely', 'info');
+    },
+    [customSites, pushToast],
+  );
+
   const freshStart = useCallback(() => {
     clearAllAddedData(true);
     setDefaultsCleared(true);
     setCustomSites([]);
+    setHiddenSlugs([]);
     setSavedSlugs([]);
     setNotes({});
     setCustomCategories([]);
@@ -733,6 +783,7 @@ function BookTabStateProvider({ children }: { children: ReactNode }) {
       addCustomSite,
       bulkImportSites,
       removeCustomSite,
+      deleteSite,
       bulkRemoveCustomSites,
       updateSiteNote,
       freshStart,
@@ -776,6 +827,7 @@ function BookTabStateProvider({ children }: { children: ReactNode }) {
       addCustomSite,
       bulkImportSites,
       removeCustomSite,
+      deleteSite,
       bulkRemoveCustomSites,
       updateSiteNote,
       freshStart,

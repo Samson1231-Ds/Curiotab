@@ -9,6 +9,7 @@ export const CUSTOM_CATEGORIES_KEY = 'curiotab_custom_categories';
 export const CUSTOM_TAGS_KEY = 'curiotab_custom_tags';
 export const SITE_OVERRIDES_KEY = 'curiotab_site_overrides';
 export const DEFAULTS_CLEARED_KEY = 'curiotab_defaults_cleared';
+export const HIDDEN_SLUGS_KEY = 'curiotab_hidden_slugs';
 
 export function loadSavedSlugs(): string[] {
   try {
@@ -152,6 +153,25 @@ export function persistDefaultsCleared(cleared: boolean): void {
   }
 }
 
+export function loadHiddenSlugs(): string[] {
+  try {
+    const raw = localStorage.getItem(HIDDEN_SLUGS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((x) => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+export function persistHiddenSlugs(slugs: string[]): void {
+  try {
+    localStorage.setItem(HIDDEN_SLUGS_KEY, JSON.stringify(Array.from(new Set(slugs))));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
 export function clearAllAddedData(clearDefaults = false): void {
   try {
     localStorage.removeItem(CUSTOM_SITES_KEY);
@@ -160,6 +180,7 @@ export function clearAllAddedData(clearDefaults = false): void {
     localStorage.removeItem(CUSTOM_CATEGORIES_KEY);
     localStorage.removeItem(CUSTOM_TAGS_KEY);
     localStorage.removeItem(SITE_OVERRIDES_KEY);
+    localStorage.removeItem(HIDDEN_SLUGS_KEY);
     if (clearDefaults) {
       localStorage.setItem(DEFAULTS_CLEARED_KEY, '1');
     }

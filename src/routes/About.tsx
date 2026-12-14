@@ -10,7 +10,7 @@ export function About() {
   const { allSites, savedSites, openAddModal } = useBookTab();
 
   return (
-    <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-10 py-8 pb-16 space-y-12">
+    <div className="w-full px-3 sm:px-5 py-6 pb-14 space-y-10">
       <Breadcrumbs items={[{ label: 'CurioTab', to: '/' }, { label: 'About' }]} />
 
       {/* Editorial Hero */}

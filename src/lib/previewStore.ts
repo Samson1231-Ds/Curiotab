@@ -1,7 +1,7 @@
 const DB_NAME = 'curiotab_previews';
 const STORE_NAME = 'thumbnails';
 const DB_VERSION = 1;
-const MAX_CACHE_ENTRIES = 60;
+const MAX_CACHE_ENTRIES = 20;
 const PREVIEW_EVENT = 'curiotab-preview-updated';
 
 const memoryCache = new Map<string, string>();

@@ -17,7 +17,7 @@ export function SiteGrid({
   sites,
   viewMode = 'gallery',
   showRemoveCustom = false,
-  pageSize = 24,
+  pageSize = 18,
   selectable = false,
   selectedSlugs,
   onToggleSelect,

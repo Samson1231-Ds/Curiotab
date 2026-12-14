@@ -36,7 +36,7 @@ import {
 export function SiteDetail() {
   const { slug = '' } = useParams();
   const navigate = useNavigate();
-  const { allSites, isSaved, toggleSave, updateSiteNote, removeCustomSite, pushToast } = useBookTab();
+  const { allSites, isSaved, toggleSave, updateSiteNote, deleteSite, pushToast } = useBookTab();
 
   const site = allSites.find((s) => s.slug === slug);
   const [noteInput, setNoteInput] = useState(site?.note ?? '');
@@ -58,7 +58,7 @@ export function SiteDetail() {
 
   if (!site) {
     return (
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="w-full px-3 sm:px-5 py-10">
         <EmptyState
           title="Website not found"
           body="This entry may have been removed or the link is mistyped"
@@ -80,8 +80,8 @@ export function SiteDetail() {
   const saved = isSaved(site.slug);
   const domain = getSiteDomain(site);
 
-  const handleDeleteCustom = () => {
-    removeCustomSite(site.slug);
+  const handleDeleteSite = () => {
+    deleteSite(site.slug);
     navigate('/');
   };
 
@@ -121,7 +121,7 @@ export function SiteDetail() {
   };
 
   return (
-    <div className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10 py-8 pb-16 space-y-10">
+    <div className="w-full px-3 sm:px-5 py-6 pb-14 space-y-8">
       <div>
         <Breadcrumbs
           items={[
@@ -241,16 +241,14 @@ export function SiteDetail() {
                 )}
               </button>
 
-              {site.isCustom && (
-                <button
-                  type="button"
-                  onClick={handleDeleteCustom}
-                  className="bt-btn h-11 px-4 rounded-[8px] border border-[var(--bt-danger)]/35 bg-[var(--bt-danger-soft)] text-[var(--bt-danger)] text-sm font-medium inline-flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Trash2 className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-                  <span>Delete custom site</span>
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={handleDeleteSite}
+                className="bt-btn h-11 px-4 rounded-[8px] border border-[var(--bt-danger)]/35 bg-[var(--bt-danger-soft)] text-[var(--bt-danger)] text-sm font-medium inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Trash2 className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                <span>Delete site</span>
+              </button>
             </div>
 
             {/* Metadata grid */}

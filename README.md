@@ -1,14 +1,13 @@
-<a name="readme-top"></a>
+<a id="readme-top"></a>
 
-<<<<<<< HEAD
-![alt text](Page_darkmode.png)
+[![Contributors][contributors-shield]][contributors-url]
+[![Forks][forks-shield]][forks-url]
+[![Stargazers][stars-shield]][stars-url]
+[![Issues][issues-shield]][issues-url]
 
->>>>>>> 34992c8 (Migrate CurioTab to Tauri desktop app with Raindrop management, CSV/JSON import, and Fresh start)
-
-<br />
 <div align="center">
   <a href="https://github.com/Samson1231-Ds/Curiotab">
-    <img src="public/favicon.svg" alt="CurioTab Logo" width="80" height="80">
+    <img src="public/logo.jpg" alt="CurioTab Logo" width="84" height="84">
   </a>
 
   <h1 align="center">CurioTab</h1>
@@ -16,11 +15,9 @@
   <p align="center">
     A local-first curated web directory and bookmark shelf built with React, TypeScript, and Tauri (Rust).
     <br />
-    <a href="https://github.com/Samson1231-Ds/Curiotab"><strong>Explore the repository &raquo;</strong></a>
+    <a href="https://github.com/Samson1231-Ds/Curiotab/releases"><strong>Download Desktop App &raquo;</strong></a>
     <br />
     <br />
-    <a href="https://github.com/Samson1231-Ds/Curiotab/releases">Download Desktop App</a>
-    &middot;
     <a href="https://github.com/Samson1231-Ds/Curiotab/issues/new?labels=bug">Report Bug</a>
     &middot;
     <a href="https://github.com/Samson1231-Ds/Curiotab/issues/new?labels=enhancement">Request Feature</a>
@@ -30,158 +27,118 @@
 <details>
   <summary>Table of Contents</summary>
   <ol>
-    <li>About The Project</li>
-    <li>Built With</li>
-    <li>Dependencies</li>
-    <li>Project Structure</li>
-    <li>Getting Started</li>
-    <li>Usage</li>
-    <li>Roadmap</li>
-    <li>Contributing</li>
-    <li>License</li>
-    <li>Contact</li>
-    <li>Acknowledgments</li>
+    <li><a href="#about-the-project">About The Project</a></li>
+    <li><a href="#built-with">Built With</a></li>
+    <li><a href="#dependencies">Dependencies</a></li>
+    <li><a href="#project-structure">Project Structure</a></li>
+    <li><a href="#getting-started">Getting Started</a></li>
+    <li><a href="#usage">Usage</a></li>
+    <li><a href="#license">License</a></li>
   </ol>
 </details>
 
-<h2>About The Project</h2>
+## About The Project
 
-<p>
-  CurioTab gathers useful corners of the web into a calm, searchable field guide and personal bookmark manager. Designed with a warm paper aesthetic and Raindrop-inspired sidebar organization, it runs natively on your desktop via Tauri and Rust for low memory overhead and complete local privacy.
-</p>
+CurioTab organizes useful corners of the web into a fast, searchable desktop bookmark manager and curated directory. Built on Tauri v2 and Rust with a frameless blended titlebar, it runs completely locally without cloud accounts or tracking.
 
-<ul>
-  <li><strong>Local-First Desktop App:</strong> Powered by Tauri v2 and Rust with zero cloud dependencies or account sign-ins required.</li>
-  <li><strong>Raindrop-Inspired Workspace:</strong> Collapsible sidebar with quick library views, topic categories, collections, price filters, tag search, and bulk selection management.</li>
-  <li><strong>Automated CSV &amp; JSON Import/Export:</strong> Upload a CSV or JSON file to validate and add sites automatically, with a built-in hover Format guide and one-click JSON/CSV export.</li>
-  <li><strong>Fresh Start Reset:</strong> Safely clear all added sites and saved shelves with an integrated backup prompt before deletion.</li>
-  <li><strong>Themeable Interface:</strong> Four curated warm paper palettes with light/dark mode, Gallery/Grid/List views, and keyboard shortcuts.</li>
-</ul>
+### Key Features
 
-<h3>Built With</h3>
+- **Frameless Desktop Shell**: Custom blended topbar with window drag support and integrated minimize/maximize/close controls.
+- **Raindrop-Inspired Sidebar & Indexing**: Collapsible sidebar with Library views (`All bookmarks`, `Saved shelf`, `Added by you`, `Untagged`, `Duplicates`), custom `+` category and tag creators, Collections, Price filters, and Domain index.
+- **Batch Management**: Toggle **Manage** mode to select all, move items across categories, batch-tag, unsave, export JSON, or delete custom additions.
+- **CSV & JSON Import / Export**: Upload `.csv` or `.json` files with automatic validation, hover **Format** guide, and one-click JSON/CSV export.
+- **Fresh Start & Full Site Deletion**: Reset the workspace with a JSON backup prompt via **Fresh start**, or delete any entry completely from its **Inspect** view.
+- **Memory & Cache Management**: Rust-level process-tree working-set trimming on idle/minimize, capped WebView2 disk cache, and automatic startup temp-cache pruning.
+- **Persistent Preferences**: Theme (including Midnight Violet / Velvet Orchid dark mode), palette, sidebar state, view mode, sort order, and window dimensions persist across restarts.
 
-<ul>
-  <li>[![React][React-badge]][React-url]</li>
-  <li>[![TypeScript][TypeScript-badge]][TypeScript-url]</li>
-  <li>[![Vite][Vite-badge]][Vite-url]</li>
-  <li>[![TailwindCSS][Tailwind-badge]][Tailwind-url]</li>
-  <li>[![Tauri][Tauri-badge]][Tauri-url]</li>
-  <li>[![Rust][Rust-badge]][Rust-url]</li>
-</ul>
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
-<h2>Dependencies</h2>
+## Built With
 
-<p>
-  Build artifacts and large binaries (<code>node_modules/</code>, <code>dist/</code>, <code>src-tauri/target/</code>, and desktop installers) are excluded via <code>.gitignore</code>. Install dependencies locally using the manifests below.
-</p>
+- [![React][React-badge]][React-url]
+- [![TypeScript][TypeScript-badge]][TypeScript-url]
+- [![Vite][Vite-badge]][Vite-url]
+- [![TailwindCSS][Tailwind-badge]][Tailwind-url]
+- [![Tauri][Tauri-badge]][Tauri-url]
+- [![Rust][Rust-badge]][Rust-url]
 
-<h3>Frontend (package.json)</h3>
+## Dependencies
 
-<ul>
-  <li><strong>Runtime:</strong> <code>react</code> (^19.0.0), <code>react-dom</code> (^19.0.0), <code>react-router-dom</code> (^7.5.0), <code>lucide-react</code> (^0.546.0)</li>
-  <li><strong>Build &amp; Tooling:</strong> <code>vite</code> (^7.3.8), <code>typescript</code> (^5.8.2), <code>tailwindcss</code> (^4.1.0), <code>@tailwindcss/vite</code> (^4.1.0), <code>@tauri-apps/cli</code> (^2.x), <code>vitest</code> (^3.1.1)</li>
-</ul>
+Build outputs and large binaries (`node_modules/`, `dist/`, `src-tauri/target/`, and installers) are excluded via `.gitignore`.
 
-<h3>Desktop Backend (src-tauri/Cargo.toml)</h3>
+### Frontend (`package.json`)
 
-<ul>
-  <li><strong>Runtime Crates:</strong> <code>tauri</code> (2.x), <code>serde</code> (1.x), <code>serde_json</code> (1.x)</li>
-  <li><strong>Build Crates:</strong> <code>tauri-build</code> (2.x)</li>
-</ul>
+- **Runtime**: `react` (`^19.0.0`), `react-dom` (`^19.0.0`), `react-router-dom` (`^7.5.0`), `lucide-react` (`^0.546.0`)
+- **Build & Tooling**: `vite` (`^7.3.8`), `typescript` (`^5.8.2`), `tailwindcss` (`^4.1.0`), `@tailwindcss/vite` (`^4.1.0`), `@tauri-apps/cli` (`^2.x`), `vitest` (`^3.1.1`)
 
-<h2>Project Structure</h2>
+### Desktop Backend (`src-tauri/Cargo.toml`)
 
-<pre><code>Curiotab/
+- **Runtime Crates**: `tauri` (`2`), `serde` (`1`), `serde_json` (`1`)
+- **Build Crates**: `tauri-build` (`2`)
+
+## Project Structure
+
+```text
+Curiotab/
+├── .github/workflows/      Automated multi-platform Tauri release workflow
 ├── data/                   Curated default sites and category definitions
-├── public/                 Static assets (favicon, robots.txt)
+├── public/                 Static assets (logo.jpg, favicon.svg, robots.txt)
 ├── scripts/                Site validation and preview capture scripts
 ├── src/
 │   ├── components/
-│   │   ├── layout/         Header, Footer, Breadcrumbs
+│   │   ├── layout/         Header (with frameless window controls), Footer, Breadcrumbs
 │   │   ├── search/         SearchBar, CategoryChips
 │   │   ├── sites/          AddSiteModal, SiteCard, SiteGrid, SitePreviewBanner
-│   │   └── ui/             FreshStartModal, ImportFormatTooltip, ThemeSlider, ThemesMenu
-│   ├── context/            BookTabContext (local state, import/export, bulk actions)
+│   │   └── ui/             FreshStartModal, ImportFormatTooltip, CurioLogoMark, Themes
+│   ├── context/            BookTabContext (local state, preferences, import/export, bulk actions)
 │   ├── hooks/              Custom React hooks (useDebouncedValue)
-│   ├── lib/                Storage, CSV/JSON import-export, theme, URL, validation
+│   ├── lib/                Storage, CSV/JSON import-export, Tauri bridge, theme, URL, validation
 │   ├── routes/             Home, About, CategoryPage, MyPage, SiteDetail, NotFound
 │   ├── styles/             Design tokens and global Tailwind styles
 │   └── types/              Shared TypeScript interfaces
-├── src-tauri/              Rust backend, Tauri v2 config, capabilities, and icons
+├── src-tauri/              Rust backend, memory/cache manager, Tauri v2 config, icons
 └── tests/                  Vitest unit test suite
-</code></pre>
+```
 
-<h2>Getting Started</h2>
+## Getting Started
 
-<h3>Prerequisites</h3>
+### Download Prebuilt Installer
 
-<ul>
-  <li>Node.js 20 or later</li>
-  <li>Rust toolchain (rustc and cargo)</li>
-  <li>Platform WebView dependencies for Tauri v2 (WebView2 on Windows)</li>
-</ul>
+Download the latest Windows installer (`.msi` or `-setup.exe`) from [GitHub Releases](https://github.com/Samson1231-Ds/Curiotab/releases).
 
-<h3>Installation</h3>
+### Build From Source
 
-<ol>
-  <li>
-    Clone the repository:
-    <pre><code>git clone https://github.com/Samson1231-Ds/Curiotab.git
-cd Curiotab</code></pre>
-  </li>
-  <li>
-    Install JavaScript dependencies:
-    <pre><code>npm install</code></pre>
-  </li>
-  <li>
-    Run the desktop app in development mode:
-    <pre><code>npm run tauri:dev</code></pre>
-  </li>
-  <li>
-    Build the production desktop installer:
-    <pre><code>npm run tauri:build</code></pre>
-  </li>
-</ol>
+#### Prerequisites
 
-<h2>Usage</h2>
+- Node.js 20 or later
+- Rust toolchain (`rustc` and `cargo`)
+- Microsoft Edge WebView2 Runtime (pre-installed on Windows 10/11)
 
-<ul>
-  <li><strong>Bulk Import (CSV / JSON):</strong> Open Add site or My page, click Upload CSV / JSON, and hover the Format button to view the required column and object schema.</li>
-  <li><strong>Bulk Management:</strong> Click Manage in the directory toolbar to select multiple cards, save or unsave in batch, export selected entries, or delete custom additions.</li>
-  <li><strong>Fresh Start:</strong> Click Fresh start in the header to back up your shelf as JSON or CSV before resetting all added sites and saved bookmarks.</li>
-  <li><strong>Keyboard Shortcuts:</strong> Press <code>/</code> or <code>f</code> to focus search, <code>g</code> / <code>c</code> / <code>l</code> to switch views, <code>r</code> to shuffle, and <code>t</code> to toggle light/dark mode.</li>
-</ul>
+#### Steps
 
-<h2>Roadmap</h2>
+```sh
+git clone https://github.com/Samson1231-Ds/Curiotab.git
+cd Curiotab
+npm install
+npm run tauri:dev
+```
 
-<ul>
-  <li>Tauri v2 desktop packaging for Windows, macOS, and Linux</li>
-  <li>Mobile companion build via Tauri Mobile</li>
-  <li>Custom user-defined folders and nested tags</li>
-</ul>
+To build a production desktop installer:
 
-<h2>Contributing</h2>
+```sh
+npm run tauri:build
+```
 
-<p>
-  Contributions are welcome. Fork the repository, create a feature branch, commit your changes, and open a pull request.
-</p>
+## Usage
 
-<h2>License</h2>
+- **Import / Export**: Open **Add site** or **My page**, click **Upload CSV / JSON**, and hover **Format** to inspect the schema.
+- **Bulk Manage**: Click **Manage** in the toolbar to select items, move categories, add tags, export JSON, or delete custom sites.
+- **Inspect & Delete**: Click any card to inspect its preview, edit notes, or delete the site completely.
+- **Shortcuts**: `/` or `f` (search), `g` / `c` / `l` (Gallery / Grid / List), `r` (shuffle), `b` (saved), `t` (light/dark).
 
-<p>Distributed under the MIT License.</p>
+## License
 
-<h2>Contact</h2>
-
-<p>
-  Project Repository: <a href="https://github.com/Samson1231-Ds/Curiotab">https://github.com/Samson1231-Ds/Curiotab</a>
-</p>
-
-<h2>Acknowledgments</h2>
-
-<ul>
-  <li><a href="https://tauri.app/">Tauri</a> for lightweight Rust-powered desktop packaging</li>
-  <li><a href="https://lucide.dev/">Lucide Icons</a> for crisp vector iconography</li>
-  
+Distributed under the MIT License.
 
 [contributors-shield]: https://img.shields.io/github/contributors/Samson1231-Ds/Curiotab.svg?style=for-the-badge
 [contributors-url]: https://github.com/Samson1231-Ds/Curiotab/graphs/contributors

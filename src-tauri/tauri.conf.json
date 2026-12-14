@@ -19,7 +19,7 @@
         "minHeight": 640,
         "resizable": true,
         "decorations": false,
-        "additionalBrowserArgs": "--disable-background-networking --disable-default-apps --disable-extensions --disable-sync --disk-cache-size=10485760 --js-flags=--optimize-for-size"
+        "additionalBrowserArgs": "--renderer-process-limit=1 --disk-cache-size=2097152 --media-cache-size=1048576 --disable-background-networking --disable-default-apps --disable-extensions --disable-sync --disable-component-update --disable-features=Translate,BackForwardCache,OptimizationHints,MediaRouter --no-pings --js-flags=--optimize-for-size"
       }
     ],
     "security": {

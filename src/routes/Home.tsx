@@ -825,7 +825,7 @@ export function Home() {
           isFiltering ? 'hidden md:block' : ''
         }`}
       >
-        <div className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10 py-10 lg:py-12">
+        <div className="w-full px-3 sm:px-5 py-7 lg:py-9">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
             {/* Left column: Headline, copy, CTAs */}
             <div className="lg:col-span-5 space-y-5">
@@ -940,11 +940,11 @@ export function Home() {
       </section>
 
       {/* Main Directory Shell: Collapsible Raindrop Sidebar + Toolbar + Results */}
-      <div className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10 py-8">
+      <div className="w-full px-3 sm:px-5 py-6">
         <div
           className={
             sidebarOpen
-              ? 'lg:grid lg:grid-cols-[276px_minmax(0,1fr)] lg:gap-8 items-start'
+              ? 'lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-6 items-start'
               : 'block'
           }
         >
@@ -978,8 +978,8 @@ export function Home() {
 
           {/* Right Content Column */}
           <div className="min-w-0 space-y-6">
-            {/* Sticky Toolbar */}
-            <div className="sticky top-[72px] z-20 bg-[var(--bt-bg)] py-3 border-b border-[var(--bt-border)] flex flex-wrap items-center justify-between gap-3">
+            {/* Static Toolbar (stays still on hover/scroll) */}
+            <div className="bg-[var(--bt-bg)] py-2.5 border-b border-[var(--bt-border)] flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <button
                   type="button"
@@ -1398,7 +1398,7 @@ export function Home() {
 
       {/* Yellow Band: Consolidated Directory Index, Collections, Categories & Shortcuts */}
       <section className="mt-12 border-t border-[var(--bt-border-strong)] bg-[var(--bt-cta-band)] text-[var(--bt-cta-band-text)]">
-        <div className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10 py-10">
+        <div className="w-full px-3 sm:px-5 py-9">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 text-sm">
             <div className="lg:col-span-4 space-y-4">
               <div className="flex items-start gap-3.5">

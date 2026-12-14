@@ -106,7 +106,7 @@ export function Header() {
     >
       <div
         data-tauri-drag-region={isDesktop ? true : undefined}
-        className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10 min-h-[64px] py-2.5 flex flex-wrap items-center justify-between gap-4"
+        className="w-full px-3 sm:px-5 min-h-[60px] py-2 flex flex-wrap items-center justify-between gap-3"
       >
         {/* Left: Clean frosted-glass logo mark + Brand link + About & My page */}
         <div className="flex items-center gap-4 lg:gap-6">

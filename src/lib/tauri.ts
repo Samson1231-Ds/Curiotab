@@ -77,3 +77,15 @@ export async function saveDesktopPreferences(prefs: DesktopPreferences): Promise
   if (!internals) return;
   await internals.invoke('save_preferences', { prefs }).catch(() => {});
 }
+
+export async function trimDesktopMemory(): Promise<void> {
+  const internals = getTauriInternals();
+  if (!internals) return;
+  await internals.invoke('trim_memory').catch(() => {});
+}
+
+export async function clearDesktopTempCache(): Promise<void> {
+  const internals = getTauriInternals();
+  if (!internals) return;
+  await internals.invoke('clear_temp_cache').catch(() => {});
+}
