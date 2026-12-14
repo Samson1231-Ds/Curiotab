@@ -1,9 +1,6 @@
 <a id="readme-top"></a>
 
-[![Contributors][contributors-shield]][contributors-url]
-[![Forks][forks-shield]][forks-url]
-[![Stargazers][stars-shield]][stars-url]
-[![Issues][issues-shield]][issues-url]
+![alt text](image.png)
 
 <div align="center">
   <a href="https://github.com/Samson1231-Ds/Curiotab">
@@ -52,15 +49,6 @@ CurioTab organizes useful corners of the web into a fast, searchable desktop boo
 - **Persistent Preferences**: Theme (including Midnight Violet / Velvet Orchid dark mode), palette, sidebar state, view mode, sort order, and window dimensions persist across restarts.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-## Built With
-
-- [![React][React-badge]][React-url]
-- [![TypeScript][TypeScript-badge]][TypeScript-url]
-- [![Vite][Vite-badge]][Vite-url]
-- [![TailwindCSS][Tailwind-badge]][Tailwind-url]
-- [![Tauri][Tauri-badge]][Tauri-url]
-- [![Rust][Rust-badge]][Rust-url]
 
 ## Dependencies
 
@@ -148,7 +136,6 @@ Distributed under the MIT License.
 [stars-url]: https://github.com/Samson1231-Ds/Curiotab/stargazers
 [issues-shield]: https://img.shields.io/github/issues/Samson1231-Ds/Curiotab.svg?style=for-the-badge
 [issues-url]: https://github.com/Samson1231-Ds/Curiotab/issues
-
 [React-badge]: https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB
 [React-url]: https://react.dev/
 [TypeScript-badge]: https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white
